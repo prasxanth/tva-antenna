@@ -343,3 +343,33 @@ This doesn't refute V5 -- the ka-independent bits/sec MATH is still
 correct -- but it bounds which physical structures can actually
 realize the largest gains, an important caveat the dimensionless
 analysis in V2/V3/V5 could not surface on its own.
+
+## V7: the "B_chu*tau_amp is ka-independent" identity behind
+V2/V3/V5 checked directly against the actual code, not just algebra
+on paper -- confirmed to machine precision
+
+**Setup.** Backlog item 9. V2's docstring derived, on paper, that
+`B_chu(ka)*tau_amp(ka)` is a ka-independent constant, which is why
+V2/V3/V5's bits/sec comparisons needed no sweep over ka. That algebra
+had never been checked against the actual `chu_limit.py` and
+`gated_resonator.py` functions (written and tested separately from
+each other). Computed `max_fractional_bandwidth(ka)*f0 *
+amplitude_time_constant(f0, chu_q(ka))` directly across 10 ka values
+spanning a 200x range (0.01 to 2.0 -- including ka=2.0, well outside
+Chu's intended "electrically small" regime, included deliberately
+since the identity is algebraic, not physics-regime-dependent).
+`src/tva/ka_independence_check_experiment.py`.
+
+**Result:** every one of the 10 ka values gives
+`B_chu*tau_amp = 0.22507908...` -- identical to the last printed
+digit; the relative spread across the full 200x ka range is
+3.70e-16 (machine epsilon for float64).
+
+**Conclusion.** CONFIRMED, exactly as the paper derivation predicted,
+now verified against the real implementation rather than algebra
+alone. This closes a real (if low-probability) gap: the two modules
+could in principle have drifted out of consistency with each other
+without this check ever catching it, since neither module's own
+tests cross-check the other. No implementation bug found; the
+identity holds. Low standalone significance but cheap and worth
+having as a permanent regression test going forward.

@@ -64,3 +64,11 @@ Larger ka (>=0.3) at high recovery efficiency crosses into sub-cycle
 territory, outside this project's assumed switch model -- bounds
 which structures can realize V5's most dramatic numbers without
 reversing V5's underlying bits/sec math.
+
+## 2026-12-23 -- V7: ka-independence identity checked against real code
+Verified V2's "B_chu*tau_amp is ka-independent" identity directly
+against chu_limit.py and gated_resonator.py (not just the paper
+algebra it was derived from), across a 200x ka range. Confirmed to
+machine precision; no implementation drift found between the two
+modules. Low standalone significance, now a permanent regression
+test.

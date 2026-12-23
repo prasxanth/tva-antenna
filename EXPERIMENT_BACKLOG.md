@@ -32,12 +32,11 @@ closed, or superseded.
    qualitative conclusions (near-free region near gate~1-2x tau_amp,
    ka-independence once normalized) are an artifact of that specific
    threshold by rerunning with 50% and 99% power thresholds.
-9. **Explicit ka-dependence check for V2/V3/V5.** V2 proved the PPM
-   information-rate comparison is analytically ka-independent (Chu's
-   FBW*Q product is a universal constant); V5's recovery model builds
-   directly on V2's formulas and should inherit that property, but
-   this hasn't been explicitly verified -- a cheap confirmation,
-   not expected to change anything.
+9. **DONE, CONFIRMED: explicit ka-independence check for V2/V3/V5.**
+   See V7. Checked the "B_chu*tau_amp is ka-independent" identity
+   directly against the real code (not just paper algebra) across a
+   200x ka range -- confirmed to machine precision. No implementation
+   drift found between chu_limit.py and gated_resonator.py.
 2. **DONE, CONFIRMED: H2 -- switch-timing-coded information rate.**
    See V2. Under an honest consumed-power-matched comparison (pricing
    in V1's gating inefficiency), burst-position keying beats plain

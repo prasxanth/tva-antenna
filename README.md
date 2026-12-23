@@ -90,6 +90,12 @@ efficiency, the recovery-optimal gate IS sub-cycle -- outside this
 project's assumed switch model -- bounding which physical structures
 can actually realize V5's most dramatic numbers.
 
+**V7 (confirmed):** checked V2's "B_chu*tau_amp is ka-independent"
+identity directly against the real code across a 200x ka range (not
+just the paper algebra it was originally derived from) -- confirmed
+to machine precision, no implementation drift found between
+`chu_limit.py` and `gated_resonator.py`.
+
 ## Project layout
 
 - `src/tva/chu_limit.py` -- static Chu/McLean bound (textbook
@@ -108,6 +114,8 @@ can actually realize V5's most dramatic numbers.
   script (energy-recovery circuits).
 - `src/tva/recovery_subcycle_feasibility_experiment.py` -- V6's
   experiment script (sub-cycle feasibility check).
+- `src/tva/ka_independence_check_experiment.py` -- V7's experiment
+  script (code-level ka-independence check).
 - `tests/` -- regression tests for all physics/experiment modules.
 - Research-state files: `RESEARCH_OBJECTIVE.md`, `HYPOTHESES.md`,
   `VALIDATED_KNOWLEDGE.md`, `FAILED_EXPERIMENTS.md`,
