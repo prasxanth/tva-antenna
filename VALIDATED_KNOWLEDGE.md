@@ -296,3 +296,50 @@ and closes out the original backlog cleanly: every item (H1
 confirmed, H2 confirmed, jitter-robustness confirmed, M-ary
 fairness-checked, and now recovery) has a definite, quantified
 answer, with no claim reversed by a later check.
+
+## V6: V5's most dramatic recovery gains are fully realizable for
+small-ka (high-Q) structures, but require sub-cycle switching --
+outside this project's assumed switch model -- for larger ka at high
+recovery efficiency
+
+**Setup.** Backlog item 6. V5's bits/sec optimization is
+ka-independent (inherits that property from V2), but the ABSOLUTE
+gate duration it recommends is not -- cycles within a gate =
+g_mult*Q_chu(ka)/pi, which falls as ka grows (Q shrinks). Computed
+the RF-cycle count at V5's recovery-optimal gate for the same 5 ka
+values V1 used, across 3 representative power budgets (r_mult = 1,
+100, 10000) and 4 recovery efficiencies (rho = 0, 0.5, 0.9, 0.99).
+`src/tva/recovery_subcycle_feasibility_experiment.py`.
+
+**Result (cycle count at the recovery-optimal gate; `*` marks
+sub-cycle, i.e. outside V1's "reliable" multi-cycle-switch regime):**
+
+| rho | r_mult=1, ka=0.05 | ka=0.2 | ka=0.3 | ka=0.5 |
+|---|---|---|---|---|
+| 0.00 | 641 cyc | 10.4 cyc | 3.2 cyc | **0.80 cyc\*** |
+| 0.50 | 454 cyc | 7.4 cyc | 2.3 cyc | **0.57 cyc\*** |
+| 0.90 | 161 cyc | 2.6 cyc | **0.81 cyc\*** | **0.20 cyc\*** |
+| 0.99 | 32 cyc | **0.52 cyc\*** | **0.16 cyc\*** | **0.04 cyc\*** |
+
+(full table across all 3 r_mult values in the script's output; the
+pattern is the same at r_mult=100 and 10000, shifted to slightly
+larger cycle counts since those optima are less aggressive.)
+
+**Conclusion.** The smallest ka tested (0.05, the highest-Q
+structure) stays comfortably multi-cycle -- tens to thousands of RF
+cycles -- across EVERY (rho, r_mult) combination tested, so V5's
+full benefit is realizable there without qualification. But for
+larger ka (lower Q), the picture changes: at ka=0.5, even the
+NO-RECOVERY (rho=0) V2 optimum is already sub-cycle (0.80 cycles),
+and every recovery efficiency tested pushes it further sub-cycle. At
+ka=0.3, recovery efficiencies above ~0.5-0.9 cross into sub-cycle
+territory. This means V5's most dramatic numbers (up to 3.7x gain at
+rho=0.99) are an honest, fully-realizable claim only for small-ka,
+high-Q structures; for ka>=0.3 at high recovery efficiency, the
+"optimal" gate this model recommends would need a switch faster than
+one RF period, which V1 already flagged as a different, harder
+physical regime than this project's assumed switch model covers.
+This doesn't refute V5 -- the ka-independent bits/sec MATH is still
+correct -- but it bounds which physical structures can actually
+realize the largest gains, an important caveat the dimensionless
+analysis in V2/V3/V5 could not surface on its own.

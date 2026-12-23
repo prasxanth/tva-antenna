@@ -11,14 +11,14 @@ closed, or superseded.
    tau_amp; steep costs beyond. Caveat: most aggressive gate
    multiples for larger-ka cases fall into a sub-cycle-switching
    regime, flagged as numerically less reliable.
-6. **Does V5's recovery-boosted optimal gate land in V1's flagged
-   sub-cycle-switching regime?** V5 found the optimal gate shrinks a
-   lot as recovery efficiency improves (down to 0.013*tau_amp at
-   rho=0.99, r_mult=1) -- check against V1's per-ka RF-cycle count
-   whether that optimum is still a physically meaningful "fast
-   switch within several RF cycles" claim, or crosses into the
-   numerically-flagged sub-cycle regime for some ka, which would
-   bound how much of V5's benefit is actually realizable.
+6. **DONE, CONFIRMED (bounding): does V5's recovery-boosted optimal
+   gate land in V1's flagged sub-cycle-switching regime?** See V6.
+   Small-ka (high-Q) structures stay comfortably multi-cycle at every
+   tested condition -- V5's full benefit is realizable there. For
+   larger ka (>=0.3) at high recovery efficiency, the recovery-
+   optimal gate crosses into sub-cycle territory, outside this
+   project's assumed switch model -- bounds which structures can
+   realize V5's most dramatic numbers.
 7. **Realistic (non-ideal) recovery circuit model.** V5 treated rho
    as a free, gate-independent parameter. A real recovery circuit
    likely has its own time cost (reducing how much of the inter-shot

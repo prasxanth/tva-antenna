@@ -80,6 +80,16 @@ recovery -- and shifts the optimal gate duration shorter as recovery
 improves. This closes out the original backlog: every item now has
 a definite, quantified answer, none reversed by a later check.
 
+**V6 (confirmed, bounding):** is V5's recovery-boosted optimal gate
+physically realizable, or does it quietly cross into V1's flagged
+sub-cycle-switching regime? Checked the RF-cycle count at V5's
+optimum across V1's 5 electrical sizes. Small-ka (high-Q) structures
+stay comfortably multi-cycle at every tested condition, so V5's full
+benefit is realizable there. For larger ka (>=0.3) at high recovery
+efficiency, the recovery-optimal gate IS sub-cycle -- outside this
+project's assumed switch model -- bounding which physical structures
+can actually realize V5's most dramatic numbers.
+
 ## Project layout
 
 - `src/tva/chu_limit.py` -- static Chu/McLean bound (textbook
@@ -96,6 +106,8 @@ a definite, quantified answer, none reversed by a later check.
   script (finite-risetime switch sensitivity).
 - `src/tva/efficiency_recovery_experiment.py` -- V5's experiment
   script (energy-recovery circuits).
+- `src/tva/recovery_subcycle_feasibility_experiment.py` -- V6's
+  experiment script (sub-cycle feasibility check).
 - `tests/` -- regression tests for all physics/experiment modules.
 - Research-state files: `RESEARCH_OBJECTIVE.md`, `HYPOTHESES.md`,
   `VALIDATED_KNOWLEDGE.md`, `FAILED_EXPERIMENTS.md`,

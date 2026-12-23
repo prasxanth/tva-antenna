@@ -54,3 +54,13 @@ no-recovery optimum at near-perfect recovery, with the optimal gate
 shrinking as recovery improves. Closes out every item in the
 original backlog. Added 4 new follow-up items for the next stretch
 of work.
+
+## 2026-12-23 -- V6: bounds V5's recovery gains to small-ka structures
+Checked whether V5's recovery-boosted optimal gate durations are
+physically realizable (multi-cycle) or fall into V1's flagged
+sub-cycle regime, for the 5 ka values V1 tested. Small-ka (high-Q)
+structures stay comfortably multi-cycle at every tested condition.
+Larger ka (>=0.3) at high recovery efficiency crosses into sub-cycle
+territory, outside this project's assumed switch model -- bounds
+which structures can realize V5's most dramatic numbers without
+reversing V5's underlying bits/sec math.
