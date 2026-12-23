@@ -20,6 +20,10 @@ same physical size, and if so, at what cost?
 See `../Baum_Notes_Breakthrough_Opportunities.md` section #3 for the
 original brainstorm this project picks up.
 
+**New to this project or not an antenna engineer?** Read
+[`ELI5.md`](ELI5.md) first — a plain-language walkthrough of the
+question and all 9 findings, no jargon required.
+
 ## What's been found so far
 
 **V1 (confirmed):** gating a Chu-bound resonator's natural decay
