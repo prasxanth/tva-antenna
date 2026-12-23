@@ -30,3 +30,26 @@ efficiency: near-free gains near gate~1-2x tau_amp (4-40% wider at
 <2% efficiency). See VALIDATED_KNOWLEDGE.md V1 for the full table and
 a caveat about the sub-cycle-switching regime at the most aggressive
 gate durations for lower-Q (larger ka) cases.
+
+## H2. Burst-position (switch-timing) keying on a gated Chu-bound
+resonator delivers more bits/sec than conventional (1-bit/symbol)
+continuous-wave modulation of the same structure, at a matched
+average power budget.
+
+**Mechanism claimed:** positional information (which of N time slots
+a burst occupies) is "free" in the sense that it doesn't cost
+additional radiated energy beyond what's needed to make the burst
+itself detectable -- so a power-starved link can get log2(N) bits
+per energy-expenditure event instead of 1, as long as timing
+resolution (set by how short the gate/burst can be made) allows many
+slots per repetition period.
+
+**Falsification:** if accounting honestly for V1's radiated-energy
+inefficiency (short gates waste most of the stored energy, so more
+total energy must be consumed per shot to hit the same *radiated*
+energy target) erases the gain -- i.e. if the CONSUMED-power-matched
+comparison (not just the radiated-power-matched one) shows no
+advantage -- H2 is refuted as stated.
+
+**Status:** CONFIRMED (V2), under the honest consumed-power-matched
+comparison -- see VALIDATED_KNOWLEDGE.md V2.

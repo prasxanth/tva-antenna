@@ -77,3 +77,78 @@ mild residual non-monotonicity (a measurement-resolution artifact,
 not a reported finding). Numbers in the near-free-to-moderate region
 (gate >= ~0.05-0.1*tau_amp, which is >=1 RF cycle for every ka tested
 here) are the reliable part of this result.
+
+## V2: switch-timing (pulse-position) keying beats static CW
+modulation by 3-12x in bits/sec at matched power, under an honest
+accounting of V1's gating inefficiency -- with a genuine, finite
+optimum gate duration, not "shorter is always better"
+
+**Setup.** Backlog item 2, building directly on V1. Compared two
+ways of using the same Chu-bound resonator: (1) conventional
+continuous-wave modulation at the Chu bandwidth, 1 bit/symbol
+(binary, a conservative/weak baseline); (2) burst-position keying
+(PPM) -- the resonator fires a gated burst (V1's model) in one of
+N time slots within a repetition period, encoding log2(N) bits per
+shot. Two fairness conditions, both analytically derived (no
+simulation needed, closed forms from V1 + Chu):
+
+- **(A) radiated-power-matched**: both systems spend the same
+  average *radiated* power. Ignores that short gates waste most of
+  the stored energy (V1's efficiency curve) -- ends up claiming an
+  unbounded, ever-growing advantage as the gate shrinks toward zero,
+  which is a red flag that this condition is hiding the real cost
+  (see M2 below).
+- **(B) consumed-power-matched**: both systems spend the same
+  average power to *charge/drive* the structure, pricing in V1's
+  radiated-energy fraction eta(gate). This is the honest comparison.
+  `src/tva/switch_timing_information_rate_experiment.py`.
+
+**Analytical shortcut (a byproduct finding in its own right):** for
+a Chu-bound resonator, `FBW_chu(ka) * Q_chu(ka)` is a ka-INDEPENDENT
+constant (Q cancels out of the Chu formula), so
+`B_chu(ka) * tau_amp(ka) = (vswr-1)/(pi*sqrt(vswr))` is the same for
+every electrical size. Combined with V1's finding that the
+bandwidth/efficiency tradeoff was also ka-independent once
+normalized by tau_amp, this whole comparison reduces to a single
+universal, dimensionless problem -- no need to sweep ka at all.
+
+**Result (condition B, honest comparison; r_mult = how power-starved
+the link is relative to the resonator's own decay time -- larger
+means less average power available):**
+
+| r_mult | bits_static | bits_switched (optimal) | ratio | efficiency at optimum | slots at optimum |
+|---|---|---|---|---|---|
+| 1 | 0.2251 | 1.3165 | 5.85x | 0.39 | 10 |
+| 10 | 0.1000 | 0.3202 | 3.20x | 0.72 | 22 |
+| 100 | 0.0100 | 0.0594 | 5.94x | 0.89 | 100 |
+| 1000 | 0.0010 | 0.0090 | 8.99x | 0.94 | 753 |
+| 10000 | 0.0001 | 0.0012 | 12.15x | 0.96 | 6586 |
+
+(bits in units of 1/tau_amp; full 9-point sweep in the script.)
+
+**Conclusion.** H2 is CONFIRMED under the honest (B) comparison:
+PPM-via-gating beats plain binary CW modulation of the same
+Chu-bound structure by 3-12x in bits/sec at matched power, with the
+advantage GROWING as the link becomes more power-constrained. Just
+as importantly, once V1's efficiency cost is priced in, the optimal
+gate duration is NOT the shortest possible one -- it's a finite,
+moderate value (efficiency 0.39-0.96 at the optimum, not the
+near-zero efficiencies V1 explored at its most extreme gate
+settings). Condition (A) is retained in the write-up specifically
+to show a plausible-looking but WRONG way to run this comparison
+(ignoring gating's own cost makes "infinitely short gates" look
+infinitely good, which should be a red flag, not a result).
+
+**Caveats (bounding this claim's scope):** (1) the static baseline
+is deliberately conservative (1 bit/symbol); M-ary CW modulation
+would narrow the gap and is a natural follow-up. (2) a single fixed
+"detectability threshold" energy is assumed sufficient for both a
+CW symbol and a burst-position marker, with no actual noise/SNR
+model -- this is a simplification, not a derived result. (3) PPM's
+general energy efficiency advantage over amplitude/phase modulation
+for peak-power-limited links is itself established classical
+communication theory, not new physics; this result is a
+project-specific quantification of that advantage within the Baum
+gated-resonator framework, consistent with the brainstorm doc's
+framing of this line as "engineering delta" on top of known physics,
+not a wholly new claim.

@@ -38,6 +38,20 @@ textbook Chu formula's bandwidth convention and the simulated
 traced to the mismatch and fixed by comparing same-structure,
 same-metric instead).
 
+**V2 (confirmed):** does the V1 bandwidth gain translate into a
+higher *information* rate? Burst-position keying (PPM) on the gated
+resonator beats plain binary CW modulation of the same structure by
+3-12x in bits/sec at a matched power budget -- but only once V1's
+own radiated-energy inefficiency is honestly priced in (the naive
+version, which ignores that cost, wrongly suggests "shorter gates
+are always better, without limit," which was the tell that a cost
+was missing -- see `METHODOLOGY.md` M2). With the cost included,
+there's a genuine finite optimum gate duration, and the advantage
+grows as the link becomes more power-constrained. A byproduct
+finding: the whole comparison turns out to be ka-independent (Chu's
+own FBW*Q product is a universal constant), so no sweep over
+electrical size was even needed for this result.
+
 ## Project layout
 
 - `src/tva/chu_limit.py` -- static Chu/McLean bound (textbook
@@ -46,6 +60,8 @@ same-metric instead).
   (RLC ring-down, truncated by a switch; spectrum and
   radiated-energy-fraction analysis).
 - `src/tva/gated_vs_chu_experiment.py` -- V1's experiment script.
+- `src/tva/switch_timing_information_rate_experiment.py` -- V2's
+  experiment script (bits/sec comparison).
 - `tests/` -- regression tests for both physics modules.
 - Research-state files: `RESEARCH_OBJECTIVE.md`, `HYPOTHESES.md`,
   `VALIDATED_KNOWLEDGE.md`, `FAILED_EXPERIMENTS.md`,
@@ -56,8 +72,10 @@ same-metric instead).
 ```
 cd tva-antenna
 PYTHONPATH=src python3 -m tva.gated_vs_chu_experiment
+PYTHONPATH=src python3 -m tva.switch_timing_information_rate_experiment
 python3 tests/test_chu_limit.py
 python3 tests/test_gated_resonator.py
+python3 tests/test_switch_timing_information_rate.py
 ```
 
 No external dependencies beyond `numpy`.

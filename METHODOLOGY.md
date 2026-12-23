@@ -23,3 +23,16 @@ against a differently-defined textbook formula value. General lesson:
 before trusting a "beats the textbook limit" result, check whether
 the textbook limit and your simulated quantity are even defined the
 same way, using the regime where they should trivially agree.
+
+## M2. An unbounded, ever-growing "advantage" as some parameter goes
+to an extreme (zero, infinity) is a sign a cost is missing from the
+model, not a real result
+V2's condition (A) (radiated-power-matched) showed bits/sec growing
+without limit as gate duration shrank toward zero -- "infinitely
+short gates are infinitely good" is physically implausible on its
+face. The missing cost was V1's own radiated-energy inefficiency
+(short gates waste most of the stored energy), which condition (A)
+didn't charge for. Pricing it in (condition B) immediately produced
+a finite, sensible optimum. General lesson: if a result says "more
+of X is always better, without limit," look for what real-world cost
+of X you forgot to include before reporting the headline number.
