@@ -19,14 +19,14 @@ closed, or superseded.
    optimal gate crosses into sub-cycle territory, outside this
    project's assumed switch model -- bounds which structures can
    realize V5's most dramatic numbers.
-7. **Realistic (non-ideal) recovery circuit model.** V5 treated rho
-   as a free, gate-independent parameter. A real recovery circuit
-   likely has its own time cost (reducing how much of the inter-shot
-   gap is available for the next charge) and/or an efficiency that
-   itself depends on how much energy there is to recover (which
-   varies with gate duration). Would a more realistic coupling
-   between rho and gate duration change V5's "always recover as much
-   as possible" conclusion?
+7. **DONE, CONFIRMED (bounding): realistic (non-ideal) recovery
+   circuit model.** See V9. Modeled a fixed-loss recovery circuit
+   (effective efficiency depends on gate duration). V5's benefit
+   degrades gracefully, not catastrophically, as circuit losses
+   grow -- even 10% fixed loss retains 79-87% of V5's idealized
+   gain -- and never collapses below V2's no-recovery baseline,
+   since the model can always fall back to not using recovery when
+   it stops being worthwhile.
 8. **DONE, CONFIRMED: sensitivity to the bandwidth-measurement
    convention.** See V8. The qualitative tradeoff shape (monotonic
    bandwidth growth as gate shortens) holds at 50% and 99% power

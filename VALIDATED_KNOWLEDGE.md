@@ -409,3 +409,52 @@ at gate=0.01*tau_amp) -- a real, if minor, effect from how sidelobe
 energy redistributes at very short gates, not something to
 over-interpret. The qualitative finding (and the choice to use 90%
 throughout V1-V4) is not an artifact of that specific threshold.
+
+## V9: a more realistic (gate-coupled) recovery circuit model --
+V5's benefit degrades gracefully as circuit losses grow, never
+collapsing below V2's no-recovery baseline
+
+**Setup.** Backlog item 7, the last follow-up item. V5 treated
+recovery efficiency rho as free and gate-independent. Modeled a
+recovery circuit with a nominal efficiency and a FIXED loss (as a
+fraction of per-shot stored energy, gate-independent -- a plausible
+stand-in for real switching/rectifier losses), giving an effective,
+gate-DEPENDENT efficiency `rho_eff(gate) = max(0, rho_nominal -
+loss_frac/(1-eta(gate)))`. This reduces exactly to V5 at loss_frac=0;
+as the gate lengthens (less energy left undischarged), the same
+fixed loss matters proportionally more, driving rho_eff toward 0.
+Swept loss_frac in {0, 0.01, 0.05, 0.1, 0.2} at rho_nominal=0.9,
+re-optimizing gate duration at each (loss_frac, r_mult) pair.
+`src/tva/realistic_recovery_circuit_experiment.py`.
+
+**Result (bits/sec relative to V5's idealized gate-independent-rho
+optimum, at rho_nominal=0.9):**
+
+| loss_frac | r_mult=1 | r_mult=10 | r_mult=100 | r_mult=1000 |
+|---|---|---|---|---|
+| 0.00 (ideal, =V5) | 1.000 | 1.000 | 1.000 | 1.000 |
+| 0.01 | 0.969 | 0.976 | 0.981 | 0.983 |
+| 0.05 | 0.871 | 0.899 | 0.917 | 0.928 |
+| 0.10 | 0.786 | 0.828 | 0.857 | 0.874 |
+| 0.20 | 0.674 | 0.730 | 0.773 | 0.849 |
+
+The optimal gate duration shifts LONGER (less aggressive) as
+loss_frac grows -- at r_mult=100/1000, loss_frac=0.2 already pushes
+the optimum all the way back to the exact no-recovery (V2) gate
+choice, with the optimizer correctly recognizing recovery isn't
+worth using at that point (effective efficiency at the chosen gate
+drops to 0).
+
+**Conclusion.** CONFIRMED (bounding): V5's benefit degrades
+gracefully, not catastrophically, as realistic circuit losses are
+added -- even a 10% fixed loss retains 79-87% of the idealized gain
+across the power-budget range tested. Crucially, the model never
+performs WORSE than V2's no-recovery baseline at any loss level,
+because the optimizer can always fall back to a gate choice where
+the fixed loss would dominate and effectively stop "using" recovery
+(rho_eff -> 0) -- a correct and reassuring floor, not an artifact.
+This closes out the follow-up backlog from V5/V6 with a complete,
+consistent picture: recovery is a genuine, robust improvement whose
+benefit shrinks smoothly (never catastrophically, never reversing)
+as the model is made more realistic in either dimension tested
+(sub-cycle feasibility in V6, circuit losses here).

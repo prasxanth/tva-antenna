@@ -79,3 +79,14 @@ bandwidth threshold used throughout V1-V4. Reran at 50% and 99%
 power too. Qualitative shape holds at every threshold, with expected
 numeric differences; one minor, honestly-noted non-monotonicity in
 the 90%-vs-99% ordering at very short gates.
+
+## 2026-12-23 -- V9: realistic recovery circuit, benefit degrades gracefully
+Modeled a recovery circuit with a fixed loss (effective efficiency
+depends on gate duration, unlike V5's idealized gate-independent
+rho). V5's benefit shrinks smoothly as circuit losses grow -- even
+10% fixed loss retains 79-87% of the idealized gain -- and never
+collapses below V2's no-recovery baseline, since the optimizer can
+fall back to not using recovery once it stops being worthwhile.
+Closes out the V5/V6 follow-up thread with a complete, consistent
+picture: recovery survives both realism checks (sub-cycle
+feasibility, circuit losses) without reversing.

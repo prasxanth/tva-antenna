@@ -105,6 +105,15 @@ reference band is proportionally more sensitive to the same
 broadening). Minor caveat: the 90%-vs-99% ordering isn't monotonic
 across the whole gate range.
 
+**V9 (confirmed, bounding):** does a more realistic recovery circuit
+(with its own fixed loss, rather than V5's idealized gate-
+independent efficiency) erode the recovery benefit? Modeled an
+effective efficiency that depends on gate duration through a fixed
+loss term. The benefit degrades gracefully -- even a 10% fixed loss
+retains 79-87% of V5's idealized gain -- and never collapses below
+V2's no-recovery baseline, since the model can always fall back to
+not using recovery once it stops being worthwhile.
+
 ## Project layout
 
 - `src/tva/chu_limit.py` -- static Chu/McLean bound (textbook
@@ -127,6 +136,8 @@ across the whole gate range.
   script (code-level ka-independence check).
 - `src/tva/bandwidth_metric_sensitivity_experiment.py` -- V8's
   experiment script (50%/99% power threshold check).
+- `src/tva/realistic_recovery_circuit_experiment.py` -- V9's
+  experiment script (fixed-loss recovery circuit model).
 - `tests/` -- regression tests for all physics/experiment modules.
 - Research-state files: `RESEARCH_OBJECTIVE.md`, `HYPOTHESES.md`,
   `VALIDATED_KNOWLEDGE.md`, `FAILED_EXPERIMENTS.md`,
