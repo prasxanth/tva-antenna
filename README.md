@@ -71,6 +71,15 @@ for much slower switches; it grows further instead, since any
 truncation or gradual tapering of the decay broadens the spectrum,
 not just a perfectly sharp cutoff.
 
+**V5 (confirmed):** does recovering a gated shot's undischarged
+energy for reuse on the next shot help? Modeled a recovery circuit
+of efficiency rho and generalized V2's formula. Recovery
+monotonically improves bits/sec at every (rho, power-budget) point
+tested -- up to 3.7x over V2's no-recovery result at near-perfect
+recovery -- and shifts the optimal gate duration shorter as recovery
+improves. This closes out the original backlog: every item now has
+a definite, quantified answer, none reversed by a later check.
+
 ## Project layout
 
 - `src/tva/chu_limit.py` -- static Chu/McLean bound (textbook
@@ -85,6 +94,8 @@ not just a perfectly sharp cutoff.
   script (fairer M-ary static baseline).
 - `src/tva/jitter_sensitivity_experiment.py` -- V4's experiment
   script (finite-risetime switch sensitivity).
+- `src/tva/efficiency_recovery_experiment.py` -- V5's experiment
+  script (energy-recovery circuits).
 - `tests/` -- regression tests for all physics/experiment modules.
 - Research-state files: `RESEARCH_OBJECTIVE.md`, `HYPOTHESES.md`,
   `VALIDATED_KNOWLEDGE.md`, `FAILED_EXPERIMENTS.md`,

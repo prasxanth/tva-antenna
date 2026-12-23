@@ -44,3 +44,13 @@ risetime as a fraction of gate duration. Result: robust within ~25%
 of the ideal value for risetimes up to half the gate; the gain does
 not collapse for slower switches either, it grows further, since any
 truncation or tapering of the decay broadens the spectrum.
+
+## 2026-12-23 -- V5: energy recovery confirmed, closes original backlog
+Modeled a recovery circuit of efficiency rho that recycles a gated
+shot's undischarged energy for the next shot, generalizing V2's
+formula (rho=0 reproduces V2 exactly). Result: monotonic improvement
+at every (rho, power-budget) point tested, up to 3.7x over V2's
+no-recovery optimum at near-perfect recovery, with the optimal gate
+shrinking as recovery improves. Closes out every item in the
+original backlog. Added 4 new follow-up items for the next stretch
+of work.

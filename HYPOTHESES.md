@@ -53,3 +53,26 @@ advantage -- H2 is refuted as stated.
 
 **Status:** CONFIRMED (V2), under the honest consumed-power-matched
 comparison -- see VALIDATED_KNOWLEDGE.md V2.
+
+## H3. Recovering a fraction of a gated shot's undischarged energy
+for reuse on the next shot improves PPM-via-gating's achievable
+bits/sec, and does so more as recovery efficiency improves, without
+ever making things worse.
+
+**Mechanism claimed:** V2's consumed-power-matched comparison charges
+the full per-shot stored energy as a fresh cost every shot. If some
+of what would otherwise be wasted (the undischarged fraction left
+over from an early-gated shot) is instead captured and reused, less
+fresh energy is needed per shot for the same radiated-energy target,
+which should relax the tradeoff and allow more aggressive (shorter)
+gating to become worthwhile again.
+
+**Falsification:** if accounting for a real recovery circuit's own
+losses (rho < 1) erases the benefit at realistic efficiencies, or if
+the optimal gate duration does NOT shift shorter as rho increases,
+H3 is refuted as stated.
+
+**Status:** CONFIRMED (V5) -- monotonic improvement at every
+recovery efficiency and power-budget point tested, with the optimal
+gate duration shifting shorter as recovery efficiency improves, as
+predicted. See VALIDATED_KNOWLEDGE.md V5.

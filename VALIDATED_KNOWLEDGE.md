@@ -245,3 +245,54 @@ decay. Practical takeaway: this result does not depend on access to
 an implausibly fast/ideal switch -- a "reasonably fast" one (risetime
 a modest fraction of the intended burst duration) captures most of
 the effect.
+
+## V5: energy recovery (recycling undischarged energy for the next
+shot) monotonically improves PPM-via-gating's bits/sec, never hurts,
+and shifts the optimal gate shorter as recovery gets better
+
+**Setup.** Backlog item 4, the last item from the original backlog.
+V2 assumed each shot's undischarged energy ((1-eta(gate)) of what
+was stored) is simply lost. Modeled a recovery circuit that captures
+a fraction `rho` of that undischarged energy and returns it to the
+storage reservoir for the NEXT shot, so the fresh energy that must
+be supplied per shot is `E_store*(1 - rho*(1-eta(gate)))` instead of
+the full `E_store`. This generalizes V2's T_rep formula exactly:
+rho=0 reproduces V2 exactly; rho=1 (perfect, lossless recovery, an
+idealization -- no real circuit achieves this) makes the fresh
+energy needed per shot independent of gate duration entirely, since
+nothing is ever truly wasted. Swept rho in {0, 0.3, 0.5, 0.7, 0.9,
+0.99} and re-optimized gate duration at each (rho, r_mult) pair, same
+grid as V2/V3. No recovery analogue applies to the static baseline
+(no per-shot "undischarged energy" exists in continuous operation),
+so the static numbers from V2/V3 are unchanged. `src/tva/efficiency_recovery_experiment.py`.
+
+**Result (bits/sec ratio relative to V2's no-recovery optimum, at
+representative r_mult; optimal gate also shown, which shrinks as
+rho increases):**
+
+| r_mult | rho=0 (V2) | rho=0.5 | rho=0.9 | rho=0.99 | optimal gate at rho=0.99 (vs rho=0) |
+|---|---|---|---|---|---|
+| 1 | 1.00x | 1.26x | 2.09x | 3.70x | 0.013 tau (vs 0.251 tau) |
+| 10 | 1.00x | 1.14x | 1.56x | 2.33x | 0.022 tau (vs 0.631 tau) |
+| 100 | 1.00x | 1.07x | 1.29x | 1.73x | 0.032 tau (vs 1.122 tau) |
+| 1000 | 1.00x | 1.04x | 1.18x | 1.47x | 0.040 tau (vs 1.413 tau) |
+| 10000 | 1.00x | 1.03x | 1.12x | 1.33x | 0.050 tau (vs 1.585 tau) |
+
+**Conclusion.** CONFIRMED and unambiguous: energy recovery
+monotonically improves bits/sec at every (rho, r_mult) tested, never
+hurts (consistent with the model's structure -- recovering energy
+can only reduce what must be freshly supplied), and the benefit is
+LARGEST precisely where the system is least power-starved (small
+r_mult) and recovery is most efficient (rho near 1) -- up to 3.7x
+over V2's already-strong result at rho=0.99, r_mult=1. A real,
+load-bearing design implication falls out directly: as recovery
+efficiency improves, the optimal strategy shifts toward MUCH more
+aggressive gating (shorter gate, more slots, higher eta's cost no
+longer matters as much since the waste is partially recaptured) --
+the near-free, high-efficiency gate choices V1/V2 found optimal
+without recovery are no longer optimal once recovery is available.
+This is the most favorable of the backlog's remaining open questions
+and closes out the original backlog cleanly: every item (H1
+confirmed, H2 confirmed, jitter-robustness confirmed, M-ary
+fairness-checked, and now recovery) has a definite, quantified
+answer, with no claim reversed by a later check.
