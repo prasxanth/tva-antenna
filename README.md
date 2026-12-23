@@ -52,6 +52,16 @@ finding: the whole comparison turns out to be ka-independent (Chu's
 own FBW*Q product is a universal constant), so no sweep over
 electrical size was even needed for this result.
 
+**V3 (confirmed):** does PPM's advantage survive a fairer static
+baseline? Added an M-ary (M-PSK) static CW baseline using the
+standard textbook symbol-energy-vs-constellation-size scaling.
+Result: PPM's advantage narrows (to ~2-3x) only in the regime
+closest to bandwidth-limited, where higher-order PSK genuinely helps
+the static system; once the link is meaningfully power-constrained
+-- the regime that matters most for a physically tiny, power-limited
+antenna -- binary turns out to already be the optimal static choice,
+and PPM's full 3-12x advantage from V2 stands unchanged.
+
 ## Project layout
 
 - `src/tva/chu_limit.py` -- static Chu/McLean bound (textbook
@@ -62,6 +72,8 @@ electrical size was even needed for this result.
 - `src/tva/gated_vs_chu_experiment.py` -- V1's experiment script.
 - `src/tva/switch_timing_information_rate_experiment.py` -- V2's
   experiment script (bits/sec comparison).
+- `src/tva/mary_static_baseline_experiment.py` -- V3's experiment
+  script (fairer M-ary static baseline).
 - `tests/` -- regression tests for both physics modules.
 - Research-state files: `RESEARCH_OBJECTIVE.md`, `HYPOTHESES.md`,
   `VALIDATED_KNOWLEDGE.md`, `FAILED_EXPERIMENTS.md`,

@@ -30,8 +30,9 @@ closed, or superseded.
    either) for the next shot, improving the system-level (not
    per-shot) efficiency? Deferred -- needs H1's per-shot tradeoff
    curve first.
-5. **M-ary static CW baseline for H2.** V2 used a deliberately weak
-   (1 bit/symbol) static baseline. Redo with M-ary (QAM/PSK)
-   modulation at the Chu bandwidth, same power budget, and check
-   whether PPM-via-gating's 3-12x advantage survives, narrows, or
-   disappears against a fairer baseline.
+5. **DONE, CONFIRMED: M-ary static CW baseline for H2.** See V3.
+   PPM-via-gating's advantage survives: narrows from ~3-6x to ~2-3x
+   in the bandwidth-adjacent regime (where M=4 PSK beats binary for
+   the static system), but is fully intact (and still growing, up to
+   12x) once the link is meaningfully power-constrained, where binary
+   turns out to already be the optimal static choice.

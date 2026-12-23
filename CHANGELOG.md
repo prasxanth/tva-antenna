@@ -26,3 +26,12 @@ cost); the honest consumed-power-matched comparison shows a genuine
 finite optimum gate duration and a real 3-12x bits/sec advantage for
 PPM, growing with how power-constrained the link is. Recorded the
 "unbounded gain = missing cost" lesson as M2.
+
+## 2026-12-23 -- V3: M-ary static baseline, PPM's advantage holds
+Checked whether V2's binary static baseline was unfairly weak.
+Added M-ary PSK (standard textbook symbol-energy-vs-M scaling) and
+re-optimized the static comparison. PPM's advantage narrows in the
+bandwidth-adjacent regime (where M=4 beats binary for the static
+system) but stays fully intact, and still grows with power
+constraint, in the regime that matters most for a tiny,
+power-limited antenna, where binary turns out already optimal.

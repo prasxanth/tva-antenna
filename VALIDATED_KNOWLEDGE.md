@@ -152,3 +152,46 @@ project-specific quantification of that advantage within the Baum
 gated-resonator framework, consistent with the brainstorm doc's
 framing of this line as "engineering delta" on top of known physics,
 not a wholly new claim.
+
+## V3: PPM-via-gating's advantage survives a fairer M-ary static CW
+baseline -- narrower in the bandwidth-adjacent regime, fully intact
+and still growing in the power-starved regime
+
+**Setup.** Backlog item 5. V2's static baseline was deliberately weak
+(binary, 1 bit/symbol). Added an M-ary (M-PSK) static baseline using
+the standard textbook minimum-distance scaling for symbol energy vs.
+constellation size (`Es(M) = Es(2) / sin(pi/M)**2`, the same E_min
+threshold used throughout this project), giving
+`bits_static_mary(M, r_mult) = log2(M) * min(B_chu*tau_amp,
+sin(pi/M)**2 / r_mult)`. Optimized over M in {2, 4, 8, ..., 65536}
+at each power-budget point r_mult, and compared against V2's
+already-optimized PPM-via-gating result.
+`src/tva/mary_static_baseline_experiment.py`.
+
+**Result:**
+
+| r_mult | best M (static) | bits/sec (M-ary) | bits/sec (PPM) | PPM/M-ary ratio | (for reference: PPM/binary) |
+|---|---|---|---|---|---|
+| 1 | 4 | 0.4502 | 1.3165 | 2.92x | 5.85x |
+| 3 | 4 | 0.3333 | 0.6915 | 2.07x | 3.07x |
+| 10 | 2 (binary) | 0.1000 | 0.3202 | 3.20x | 3.20x |
+| 100 | 2 (binary) | 0.0100 | 0.0594 | 5.94x | 5.94x |
+| 1000 | 2 (binary) | 0.0010 | 0.0090 | 8.99x | 8.99x |
+| 10000 | 2 (binary) | 0.0001 | 0.0012 | 12.15x | 12.15x |
+
+**Conclusion.** The fairer baseline only changes anything in the
+bandwidth-adjacent regime (r_mult <= ~3), where modestly higher-order
+PSK (M=4) is genuinely better than binary for the static system,
+narrowing PPM's advantage there from 5.85x/3.07x down to 2.92x/2.07x
+-- still a clear win, just a smaller one. Once the link is
+meaningfully power-constrained (r_mult >= 10, arguably the more
+realistic regime for a physically tiny, power-limited antenna),
+binary turns out to already be the OPTIMAL static modulation --
+higher-order PSK's extra bits-per-symbol aren't worth their extra
+energy cost in this regime, a well-known result from classical
+modulation theory falling directly out of the model. So V2's
+original numbers were already the fair comparison in the regime that
+matters most for this project's motivating use case, and the backlog
+item's open question is resolved: PPM-via-gating's advantage is
+robust to this fairness correction, not an artifact of a weak
+baseline.
