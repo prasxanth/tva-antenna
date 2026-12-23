@@ -20,10 +20,12 @@ closed, or superseded.
    matched comparison, see M2). Follow-up: static baseline was
    deliberately conservative (1 bit/symbol); M-ary CW modulation
    would narrow the gap and is worth checking.
-3. **Jitter/switch-speed sensitivity.** How much of the bandwidth
-   gain survives a realistic (non-ideal, finite-risetime) switch
-   model instead of an instantaneous gate? Deferred until the ideal
-   case is characterized.
+3. **DONE, CONFIRMED: jitter/switch-speed sensitivity.** See V4. H1's
+   bandwidth gain is robust to a realistic finite-risetime switch --
+   within ~25% of the ideal value for risetimes up to half the gate
+   duration, and the gain does not collapse even for much slower
+   switches (it grows further instead, since any truncation/tapering
+   of the decay broadens the spectrum, not just a sharp cutoff).
 4. **Efficiency recovery schemes.** Baum's notes mention energy
    recovery/recharge circuits. Could undischarged energy from an
    early-gated shot be recovered (not radiated, but not wasted

@@ -195,3 +195,53 @@ matters most for this project's motivating use case, and the backlog
 item's open question is resolved: PPM-via-gating's advantage is
 robust to this fairness correction, not an artifact of a weak
 baseline.
+
+## V4: V1's bandwidth gain survives a realistic finite-risetime
+switch -- robust up to risetime ~ half the gate duration, and
+doesn't collapse even when the switch is much slower than that
+
+**Setup.** Backlog item 3. V1 and V2 both assumed an ideal
+(instantaneous) switch. Used `gated_resonator.py`'s existing
+raised-cosine `edge_s` taper (built during V1, never exercised by an
+experiment until now) to model a finite-risetime switch, and swept
+the edge/risetime duration as a fraction of the gate duration itself
+(`edge_frac` = risetime / gate, from 0 = ideal up to 1.0 = the taper
+spans the WHOLE gate, i.e. no sharp cutoff at all), at 5 gate
+durations spanning V1's "reliable" region (0.1 to 2x tau_amp, each
+at least 1 RF cycle long). One representative ka=0.2 simulated;
+V1/V2/V3 all showed this class of result is ka-independent once
+normalized by tau_amp, so no sweep over ka was repeated here.
+`src/tva/jitter_sensitivity_experiment.py`.
+
+**Result (occupied bandwidth relative to the ideal/instantaneous-switch
+case, at the same gate duration):**
+
+| edge_frac | gate=2tau | gate=1tau | gate=0.5tau | gate=0.2tau | gate=0.1tau |
+|---|---|---|---|---|---|
+| 0.00 (ideal) | 1.00x | 1.00x | 1.00x | 1.00x | 1.00x |
+| 0.10 | 0.96x | 1.03x | 0.80x | 0.93x | 0.94x |
+| 0.25 | 0.96x | 1.03x | 0.75x | 0.92x | 0.96x |
+| 0.50 | 1.04x | 0.94x | 0.80x | 1.00x | 1.03x |
+| 0.75 | 1.11x | 1.09x | 0.98x | 1.20x | 1.23x |
+| 1.00 (taper spans whole gate) | 1.34x | 1.49x | 1.45x | 1.74x | 1.79x |
+
+Radiated energy decreases smoothly and monotonically as the edge
+gets slower at fixed gate duration (a more gradual switch-on means
+less net energy gets through in the same window) -- no surprises
+there.
+
+**Conclusion.** H1's core finding is ROBUST to realistic switch
+imperfection: for risetimes up to about half the gate duration, the
+occupied bandwidth stays within roughly 25% of the ideal value (and
+sometimes slightly *below* it -- a smoother edge has fewer spectral
+sidelobes than an abrupt cutoff, a real but modest effect, not
+something to over-read). Importantly, the bandwidth gain does NOT
+collapse back toward the static Chu value even for much slower
+switches (edge_frac up to 1.0, i.e. no sharp cutoff within the gate
+at all) -- it stays elevated, and in fact grows further, since any
+time-domain truncation/tapering of the decay (sharp or gradual)
+still broadens the spectrum relative to the fully natural, ungated
+decay. Practical takeaway: this result does not depend on access to
+an implausibly fast/ideal switch -- a "reasonably fast" one (risetime
+a modest fraction of the intended burst duration) captures most of
+the effect.

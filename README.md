@@ -62,6 +62,15 @@ the static system; once the link is meaningfully power-constrained
 antenna -- binary turns out to already be the optimal static choice,
 and PPM's full 3-12x advantage from V2 stands unchanged.
 
+**V4 (confirmed):** does V1's bandwidth gain need an unrealistically
+ideal (instantaneous) switch? Modeled a finite-risetime switch via a
+raised-cosine taper and swept risetime as a fraction of the gate
+duration. The gain is robust -- within ~25% of the ideal value for
+risetimes up to half the gate duration -- and doesn't collapse even
+for much slower switches; it grows further instead, since any
+truncation or gradual tapering of the decay broadens the spectrum,
+not just a perfectly sharp cutoff.
+
 ## Project layout
 
 - `src/tva/chu_limit.py` -- static Chu/McLean bound (textbook
@@ -74,7 +83,9 @@ and PPM's full 3-12x advantage from V2 stands unchanged.
   experiment script (bits/sec comparison).
 - `src/tva/mary_static_baseline_experiment.py` -- V3's experiment
   script (fairer M-ary static baseline).
-- `tests/` -- regression tests for both physics modules.
+- `src/tva/jitter_sensitivity_experiment.py` -- V4's experiment
+  script (finite-risetime switch sensitivity).
+- `tests/` -- regression tests for all physics/experiment modules.
 - Research-state files: `RESEARCH_OBJECTIVE.md`, `HYPOTHESES.md`,
   `VALIDATED_KNOWLEDGE.md`, `FAILED_EXPERIMENTS.md`,
   `METHODOLOGY.md`, `EXPERIMENT_BACKLOG.md`, `CHANGELOG.md`.

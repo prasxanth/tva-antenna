@@ -35,3 +35,12 @@ bandwidth-adjacent regime (where M=4 beats binary for the static
 system) but stays fully intact, and still grows with power
 constraint, in the regime that matters most for a tiny,
 power-limited antenna, where binary turns out already optimal.
+
+## 2026-12-23 -- V4: finite-risetime switch sensitivity, gain holds
+Checked whether V1's bandwidth gain needs an unrealistically ideal
+(instantaneous) switch. Modeled finite risetime via a raised-cosine
+taper (built during V1, never exercised until now) and swept
+risetime as a fraction of gate duration. Result: robust within ~25%
+of the ideal value for risetimes up to half the gate; the gain does
+not collapse for slower switches either, it grows further, since any
+truncation or tapering of the decay broadens the spectrum.
