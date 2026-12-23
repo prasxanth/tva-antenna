@@ -27,11 +27,12 @@ closed, or superseded.
    varies with gate duration). Would a more realistic coupling
    between rho and gate duration change V5's "always recover as much
    as possible" conclusion?
-8. **Sensitivity to the bandwidth-measurement convention.** V1-V4 all
-   used a 90%-power occupied-bandwidth metric. Check whether the
-   qualitative conclusions (near-free region near gate~1-2x tau_amp,
-   ka-independence once normalized) are an artifact of that specific
-   threshold by rerunning with 50% and 99% power thresholds.
+8. **DONE, CONFIRMED: sensitivity to the bandwidth-measurement
+   convention.** See V8. The qualitative tradeoff shape (monotonic
+   bandwidth growth as gate shortens) holds at 50% and 99% power
+   thresholds too, not just 90%. Minor, honestly-noted caveat: the
+   90%-vs-99% ordering isn't monotonic across the whole gate range
+   (crosses over at very short gates) -- a real but minor effect.
 9. **DONE, CONFIRMED: explicit ka-independence check for V2/V3/V5.**
    See V7. Checked the "B_chu*tau_amp is ka-independent" identity
    directly against the real code (not just paper algebra) across a

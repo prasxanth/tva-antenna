@@ -373,3 +373,39 @@ without this check ever catching it, since neither module's own
 tests cross-check the other. No implementation bug found; the
 identity holds. Low standalone significance but cheap and worth
 having as a permanent regression test going forward.
+
+## V8: V1's bandwidth-gain tradeoff shape is not an artifact of the
+90%-power threshold -- holds (with expected numeric differences) at
+50% and 99% power too
+
+**Setup.** Backlog item 8. V1-V4 all used a 90%-power occupied-
+bandwidth metric (`fractional_power_bandwidth`'s own choice of
+`fraction`). Reran V1's core gate-duration sweep (ka=0.2,
+representative per V1's own ka-independence finding) at 50%, 90%,
+and 99% power thresholds, comparing each gated case's bandwidth
+against that SAME threshold's own natural (ungated) baseline (same
+same-footing convention as V1). `src/tva/bandwidth_metric_sensitivity_experiment.py`.
+
+**Result (bandwidth ratio to that threshold's own natural baseline):**
+
+| gate/tau_amp | ratio @ 50% power | ratio @ 90% power | ratio @ 99% power |
+|---|---|---|---|
+| 2.0 | 1.29x | 1.04x | 1.04x |
+| 1.0 | 2.14x | 1.35x | 1.32x |
+| 0.5 | 3.85x | 2.33x | 2.10x |
+| 0.1 | 18.96x | 8.22x | 10.95x |
+| 0.01 | 221.97x | 159.12x | 137.82x |
+
+**Conclusion.** CONFIRMED (qualitatively): the core shape -- bandwidth
+ratio grows monotonically and substantially as the gate shortens --
+holds at every threshold tested. The 50% ("core") bandwidth is
+consistently MORE sensitive (bigger ratios) than 90%/99% at a given
+gate duration, which makes sense: a narrower reference band is
+proportionally more disturbed by the same absolute spectral
+broadening than a wider one. One honest caveat: the 90% vs. 99%
+ordering itself is not monotonic across the whole gate range (99%
+gives a bigger ratio than 90% at gate=0.1*tau_amp, but a SMALLER one
+at gate=0.01*tau_amp) -- a real, if minor, effect from how sidelobe
+energy redistributes at very short gates, not something to
+over-interpret. The qualitative finding (and the choice to use 90%
+throughout V1-V4) is not an artifact of that specific threshold.

@@ -96,6 +96,15 @@ just the paper algebra it was originally derived from) -- confirmed
 to machine precision, no implementation drift found between
 `chu_limit.py` and `gated_resonator.py`.
 
+**V8 (confirmed):** is V1's tradeoff shape an artifact of the
+specific 90%-power bandwidth threshold? Reran the core sweep at 50%
+and 99% power too. The qualitative shape (bandwidth grows
+monotonically and substantially as the gate shortens) holds at every
+threshold, with the expected numeric differences (a narrower
+reference band is proportionally more sensitive to the same
+broadening). Minor caveat: the 90%-vs-99% ordering isn't monotonic
+across the whole gate range.
+
 ## Project layout
 
 - `src/tva/chu_limit.py` -- static Chu/McLean bound (textbook
@@ -116,6 +125,8 @@ to machine precision, no implementation drift found between
   experiment script (sub-cycle feasibility check).
 - `src/tva/ka_independence_check_experiment.py` -- V7's experiment
   script (code-level ka-independence check).
+- `src/tva/bandwidth_metric_sensitivity_experiment.py` -- V8's
+  experiment script (50%/99% power threshold check).
 - `tests/` -- regression tests for all physics/experiment modules.
 - Research-state files: `RESEARCH_OBJECTIVE.md`, `HYPOTHESES.md`,
   `VALIDATED_KNOWLEDGE.md`, `FAILED_EXPERIMENTS.md`,

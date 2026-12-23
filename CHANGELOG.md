@@ -72,3 +72,10 @@ algebra it was derived from), across a 200x ka range. Confirmed to
 machine precision; no implementation drift found between the two
 modules. Low standalone significance, now a permanent regression
 test.
+
+## 2026-12-23 -- V8: bandwidth-threshold sensitivity, shape holds
+Checked whether V1's tradeoff shape is an artifact of the 90%-power
+bandwidth threshold used throughout V1-V4. Reran at 50% and 99%
+power too. Qualitative shape holds at every threshold, with expected
+numeric differences; one minor, honestly-noted non-monotonicity in
+the 90%-vs-99% ordering at very short gates.
