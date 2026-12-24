@@ -20,6 +20,10 @@ same physical size, and if so, at what cost?
 See `../Baum_Notes_Breakthrough_Opportunities.md` section #3 for the
 original brainstorm this project picks up.
 
+A companion paper is available at `paper/paper.pdf`, covering all 9
+findings with full derivations and data tables, written in the same
+plain-language style as `ELI5.md`.
+
 **New to this project or not an antenna engineer?** Read
 [`ELI5.md`](ELI5.md) first — a plain-language walkthrough of the
 question and all 9 findings, no jargon required.

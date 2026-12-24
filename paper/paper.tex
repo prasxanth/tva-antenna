@@ -1,0 +1,892 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{parskip}
+
+\title{\textbf{Can a Small Antenna Borrow Bandwidth from the Future?\\
+A Small, Honest Simulation Study of Switched-Energy Operation\\
+Against the Chu Limit}}
+
+\author{Prashanth Kumar\\ \small{Independent research}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+A small radio antenna -- one that is physically much smaller than
+the wavelength it transmits -- can only usefully cover a narrow band
+of frequencies. This is not a manufacturing limitation; it is a
+1948 theorem, due to Chu and later tightened by McLean, that applies
+to \emph{any} antenna of a given electrical size as long as it
+behaves like an ordinary, unchanging (``static'') object. This paper
+asks a narrower, falsifiable question, prompted by research notes
+left by the electromagnetics researcher Carl E. Baum: what happens
+if the antenna is not static at all, but instead stores energy
+slowly in a high-quality resonant circuit and then releases it
+suddenly through a fast switch -- the radio-frequency analogue of
+Q-switching a laser, or of a camera flash capacitor dumping its
+charge in a fraction of a millisecond? Using a from-scratch,
+reduced-order circuit simulation (no electromagnetic field solver,
+no physical hardware), we ran nine separate checks, each designed to
+try to break the previous one's conclusion. Every check confirmed
+the mechanism: cutting a resonator's natural decay short genuinely
+widens its radiated bandwidth beyond what the same physical
+structure radiates when left to ring down naturally, and -- more
+importantly -- this translates into a real 3--12$\times$ gain in
+bits transmitted per second at matched average power, when the
+energy that a short cutoff wastes is honestly priced into the
+comparison. The gain survives a fairer baseline modulation scheme, a
+realistic (non-instantaneous) switch, and even improves further with
+a plausible energy-recovery circuit. It also comes with real,
+quantified costs and boundaries that we did not smooth over: the
+largest recovery gains require switching faster than one radio
+cycle for some antenna sizes, and every benefit shrinks gracefully,
+never catastrophically, as the model is made more realistic. None of
+this breaks Chu's 1948 theorem -- it operates in a genuinely
+different, time-varying regime that the theorem was never about in
+the first place, in the same way that ``how fast can a parked car
+go'' and ``how fast can a car go once you floor the accelerator'' are
+different questions with different answers.
+\end{abstract}
+
+\tableofcontents
+
+% ============================================================
+\section{Introduction}
+% ============================================================
+
+\subsection{Why small antennas are slow}
+
+Picture a playground swing. Push it once and let it go, and it
+settles into its own natural back-and-forth rhythm -- you cannot make
+it swing faster or slower than that rhythm just by how you push it,
+only interrupt it. A simple radio antenna behaves the same way. Once
+you build an antenna that is physically small compared to the
+wavelength of the radio wave it needs to send -- think of antennas
+inside hearing aids, implanted medical devices, or small wireless
+sensors, where making the antenna smaller is usually the entire
+point of the exercise -- physics restricts how wide a band of
+frequencies it can usefully radiate at once. That restriction is the
+antenna's \emph{bandwidth}, and bandwidth is directly tied to how
+fast a radio link built around that antenna can send information: a
+narrower bandwidth means a slower link, all else equal.
+
+In 1948, L.\ J.\ Chu proved a hard mathematical limit on this
+tradeoff: the smaller an antenna is relative to its operating
+wavelength (a ratio physicists call $ka$, where $k = 2\pi/\lambda$
+is the wavenumber and $a$ is the radius of the smallest sphere that
+encloses the antenna), the narrower the bandwidth it can possibly
+achieve, no matter how cleverly the antenna is designed internally.
+McLean later (1996) tightened Chu's bound into a clean closed form
+that is now the standard textbook reference point. For over
+seventy-five years, this has stood as close to an unbreakable law of
+physics for electrically small antennas.
+
+Chu's proof, however, carries a quiet but load-bearing assumption:
+it treats the antenna as a \emph{static, linear, time-invariant}
+object -- one whose internal properties do not change over time. The
+proof says nothing at all about an antenna whose behavior changes
+\emph{during} its own operation.
+
+\subsection{The idea we tested: an antenna that is not static}
+
+Carl E. Baum, a physicist who spent much of his career studying how
+electromagnetic energy radiates and decays from resonant structures,
+left research notes sketching a genuinely different mode of
+operation for a small resonant antenna: rather than driving it
+continuously, store energy in it slowly (building up a strong,
+high-quality resonance, much like gently pushing the swing higher
+and higher over many cycles), and then release that stored energy
+all at once through a fast switch. This is conceptually identical to
+Q-switching a laser, where energy is pumped into a gain medium over
+a relatively long time and then dumped in a single short, intense
+pulse by suddenly opening an internal shutter -- or, more familiarly,
+to a camera's flash capacitor, which charges up over a second or two
+from a weak battery and then discharges essentially all of that
+stored energy in well under a millisecond, delivering a peak power
+far beyond anything the battery itself could supply continuously.
+
+This is not the antenna Chu's proof describes. Slow charge followed
+by sudden release is an explicitly time-varying mode of operation,
+and Chu's 1948 derivation simply does not apply to it one way or the
+other. The genuinely open, falsifiable question -- the one this
+paper investigates -- is whether operating a small antenna this way
+lets it synthesize more usable bandwidth, and ultimately send more
+information per second, than the same physical antenna could ever
+achieve running continuously at the Chu limit, and if so, at what
+real cost.
+
+\subsection{What this paper is, and what it is not}
+
+Everything in this paper comes from a from-scratch software
+simulation written in Python, using a simplified, textbook-style
+circuit model (a series resistor-inductor-capacitor, or RLC,
+resonator -- the standard first model an antenna engineer reaches for
+before building anything physical). There is no electromagnetic
+field solver involved, and nothing here has been built or measured
+in hardware. Every numerical result quoted below comes directly from
+running the project's own code, which is openly available alongside
+this paper, together with an automated regression-test suite that
+checks the code continues to behave as documented. Section
+\ref{sec:discussion} returns to exactly what this scope limitation
+does and does not let us claim.
+
+The research process behind this paper deliberately tried to break
+its own early conclusions rather than simply confirm what seemed
+promising. Section~\ref{sec:methodology} describes two
+general-purpose mistakes this caught and fixed before any result was
+trusted; every one of the nine numbered findings in
+Section~\ref{sec:results} is reported together with its honest
+caveats, exactly as they were found, with none smoothed over or
+dropped.
+
+% ============================================================
+\section{Background: the static limit and the gating mechanism}
+% ============================================================
+
+\subsection{Chu's bound, in one equation}
+
+McLean's commonly used closed form for the minimum achievable
+radiation quality factor $Q$ of an electrically small antenna
+occupying a sphere of radius $a$, as a function of the electrical
+size $ka$, is
+\begin{equation}
+Q_{\mathrm{chu}}(ka) = \frac{1}{ka} + \frac{1}{(ka)^3}.
+\label{eq:qchu}
+\end{equation}
+Here $Q$ -- the \emph{quality factor} -- is a dimensionless number
+that measures how ``ringy'' a resonance is: roughly, the number of
+oscillation cycles it takes the resonance's stored energy to decay
+away. A high-$Q$ resonance is sharply tuned (narrow bandwidth, long
+ring-down); a low-$Q$ one is broad and damps out quickly. Equation
+\ref{eq:qchu} says that as an antenna gets electrically smaller
+($ka \to 0$), the \emph{minimum possible} $Q$ it can have grows
+without bound, which forces its bandwidth toward zero.
+
+The corresponding maximum fractional bandwidth (the useful bandwidth
+divided by the center frequency) at a chosen, tolerable impedance
+mismatch -- conventionally a voltage standing wave ratio (VSWR) of
+$s$, a standard radio-engineering way to express ``how badly
+mismatched are we willing to let the antenna be'' -- follows the
+ordinary matched-resonator relation
+\begin{equation}
+\mathrm{FBW}_{\mathrm{chu}}(ka, s) = \frac{s - 1}{Q_{\mathrm{chu}}(ka)\,\sqrt{s}}.
+\label{eq:fbwchu}
+\end{equation}
+Throughout this paper we use $s = 2$, a common engineering default.
+Equations \ref{eq:qchu}--\ref{eq:fbwchu} are the static baseline that
+every result in this paper is measured against -- the ``parked car''
+in the earlier analogy.
+
+\subsection{The gating mechanism}
+
+Model the resonant antenna as a series RLC circuit tuned to
+$Q = Q_{\mathrm{chu}}(ka)$ -- the best $Q$ a static, Chu-bound design
+could achieve at that electrical size -- charged with some initial
+stored energy and then left to ring down. Its current (equivalently,
+radiated field amplitude) decays as
+\begin{equation}
+\mathrm{amplitude}(t) = A_0\, e^{-t/\tau_{\mathrm{amp}}} \cos(2\pi f_0 t),
+\qquad
+\tau_{\mathrm{amp}} = \frac{Q}{\pi f_0},
+\label{eq:decay}
+\end{equation}
+where $\tau_{\mathrm{amp}}$ is the standard series-RLC amplitude
+envelope time constant and $f_0$ is the resonant frequency. Since
+radiated energy goes as amplitude squared, energy decays twice as
+fast, with its own time constant $\tau_E = \tau_{\mathrm{amp}}/2$.
+
+Now introduce a \emph{gate}: a fast switch that disconnects the
+resonator from the radiating load after a chosen duration
+$\texttt{gate}$, cutting the decay short instead of letting it ring
+down naturally. This is exactly the bell-muting gesture from the
+abstract's camera-flash analogy, applied to a radio signal instead of
+a sound: choking off a decaying oscillation abruptly spreads its
+frequency content, by the same time-bandwidth (or windowing)
+relation that makes a short drum hit sound tonally ``broadband''
+while a sustained musical note sounds narrow and pure. This is
+ordinary signal-processing physics, known for as long as Fourier
+analysis has existed -- the genuinely open question is whether it
+quantitatively beats Chu's static bound for the same physical
+antenna, and at what efficiency cost, which is precisely what
+Sections~\ref{sec:methods}--\ref{sec:results} measure.
+
+Cutting the decay short also means some of the shot's stored energy
+never gets radiated. The closed-form fraction of a shot's stored
+energy that is radiated before the gate closes, derived by
+integrating the energy-decay curve from $0$ to $\texttt{gate}$ and
+normalizing by its integral from $0$ to $\infty$, is
+\begin{equation}
+\eta(\texttt{gate}) = 1 - \exp\!\left(-\frac{2\,\texttt{gate}}{\tau_{\mathrm{amp}}}\right).
+\label{eq:eta}
+\end{equation}
+This efficiency function appears throughout the rest of the paper:
+every claimed bandwidth or information-rate gain is reported together
+with what Eq.~\ref{eq:eta} says it costs in wasted energy, because
+(as Section~\ref{sec:methodology} describes) an early version of this
+project's own analysis very nearly reported a headline number that
+ignored exactly this cost.
+
+% ============================================================
+\section{Methods}
+\label{sec:methods}
+% ============================================================
+
+All nine findings below come from a from-scratch Python simulation
+built around two modules: \texttt{chu\_limit.py}, which implements
+Eqs.~\ref{eq:qchu}--\ref{eq:fbwchu} as the static yardstick, and
+\texttt{gated\_resonator.py}, which implements Eqs.~\ref{eq:decay}--\ref{eq:eta}
+plus a numerical waveform simulator and spectrum analyzer used to
+measure occupied bandwidth directly from a simulated radiated
+waveform (via an FFT, with the smallest frequency band around the
+carrier that contains a chosen fraction -- 90\% unless stated
+otherwise -- of the total spectral power). Nine experiment scripts,
+each addressing one numbered finding (V1 through V9 below), build on
+these two modules. All code, and an 81-test automated regression
+suite confirming it behaves as documented, is included in the project
+repository alongside this paper.
+
+This is deliberately a reduced-order, circuit-level model, not an
+electromagnetic field simulation and not a physical prototype. That
+scope limitation, and what it does and does not let us claim, is
+discussed explicitly in Section~\ref{sec:discussion}.
+
+% ============================================================
+\section{Two methodology lessons, caught before trusting any result}
+\label{sec:methodology}
+% ============================================================
+
+Before presenting the nine findings, we record two general lessons
+this project learned about catching its own mistakes -- not because
+they are glamorous, but because both directly shaped which numbers
+in Section~\ref{sec:results} were trusted and reported, and because
+hiding them would make the eventual confirmed results look more
+pristine than the actual research process was.
+
+\subsection{M1: a constant ratio across a swept variable is a red flag, not a result}
+
+The very first run of the gating experiment (Section~\ref{sec:v1})
+appeared to show gated bandwidth exceeding the textbook Chu/McLean
+formula (Eq.~\ref{eq:fbwchu}) by a suspiciously constant factor of
+roughly $8.9\times$ at \emph{every single} electrical size $ka$
+tested -- including at the longest, effectively ungated setting,
+which should simply reproduce the static case and show no gain at
+all. A ratio that stays exactly constant as you sweep the very
+variable you are studying is a strong tell that two differently
+defined quantities are being compared, not that a real physical
+effect has been found: the simulated ``90\%-occupied-power
+bandwidth'' metric and the textbook VSWR-referenced fractional
+bandwidth formula turn out to use different conventions, not
+interchangeable numbers. The fix was to stop comparing against the
+literal textbook formula value at all, and instead compare each
+gated result against the \emph{same metric}, measured on the
+\emph{same structure}, at its own longest (effectively ungated) gate
+setting. This same-footing, same-structure comparison is the one
+used throughout every result below.
+
+\subsection{M2: an unbounded ``advantage'' as a parameter goes to an extreme is a missing cost, not a win}
+
+An early version of the information-rate comparison in
+Section~\ref{sec:v2} (``condition A'' below) matched the two systems
+being compared on \emph{radiated} power only, and showed bits-per-second
+growing without any limit as the gate duration shrank toward zero --
+``infinitely short gates are infinitely good.'' This is physically
+implausible on its face: nothing in engineering is free without
+bound. The missing cost was exactly Eq.~\ref{eq:eta} -- condition A
+never charged for the energy that a short gate simply fails to
+radiate. Pricing that cost in (``condition B'') immediately replaced
+the unbounded claim with a finite, sensible optimum gate duration.
+The general lesson -- if a result says ``more of X is always better,
+without limit,'' look for the real-world cost of X that the model
+forgot to include before reporting the headline number -- is applied
+explicitly in Section~\ref{sec:v2} and implicitly throughout every
+later finding that involves an optimization.
+
+% ============================================================
+\section{Results}
+\label{sec:results}
+% ============================================================
+
+Each finding below (V1 through V9) was run as an independent check,
+several of them designed specifically to try to overturn an earlier
+one. None reversed an earlier finding; several narrowed or bounded
+one. All nine are reported, including every caveat found along the
+way.
+
+\subsection{V1: gating genuinely widens the radiated bandwidth, on a clean efficiency tradeoff}
+\label{sec:v1}
+
+\textbf{Setup.} A series-RLC resonator set to $Q = Q_{\mathrm{chu}}(ka)$ --
+the best a static, Chu-bound design could achieve -- was started
+from a charged state and allowed to ring down as in
+Eq.~\ref{eq:decay}, with a gate (Section~2.2) cutting the decay off
+after a swept duration, from $20\,\tau_{\mathrm{amp}}$ (effectively
+the full, natural, ungated decay) down to $0.001\,\tau_{\mathrm{amp}}$
+(an aggressively fast switch), at five electrical sizes
+$ka \in \{0.05, 0.1, 0.2, 0.3, 0.5\}$. For each case we measured the
+90\%-power occupied bandwidth of the radiated burst and the fraction
+of stored energy actually radiated before the gate closed
+(Eq.~\ref{eq:eta}), comparing bandwidth against each $ka$'s own
+natural (ungated) baseline per the M1 fix above.
+
+\textbf{Result.} Table~\ref{tab:v1} shows the occupied-bandwidth
+ratio (relative to that $ka$'s own natural, ungated bandwidth) and
+the radiated-energy fraction, at representative gate durations. The
+ratio is remarkably consistent across all five electrical sizes
+tested -- a $10\times$ range in $ka$, and therefore roughly an
+$800\times$ range in $Q_{\mathrm{chu}}$ -- meaning the whole tradeoff
+curve is, once normalized by $\tau_{\mathrm{amp}}$, essentially a
+single universal function of $\texttt{gate}/\tau_{\mathrm{amp}}$
+alone, independent of $ka$ or $Q$ separately.
+
+\begin{table}[h]
+\centering
+\caption{V1: occupied-bandwidth ratio (vs.\ each $ka$'s own natural, ungated bandwidth) and radiated-energy fraction, at representative gate durations.}
+\label{tab:v1}
+\begin{tabular}{lcc}
+\toprule
+$\texttt{gate}/\tau_{\mathrm{amp}}$ & bandwidth ratio (all 5 $ka$) & energy radiated \\
+\midrule
+20 (effectively ungated) & $1.00\times$ & 100\% \\
+2.0  & $1.04$--$1.07\times$ & 98.17\% \\
+1.0  & $1.35$--$1.40\times$ & 86.47\% \\
+0.5  & $2.33$--$2.44\times$ & 63.21\% \\
+0.1  & $7.9$--$13.0\times$  & 18.13\% \\
+0.01 & $65$--$165\times$    & 1.98\%  \\
+0.001 & $410$--$1290\times$ & 0.20\%  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion.} Gating a Chu-bound resonator's energy release
+measurably widens its radiated bandwidth beyond what the same
+structure radiates naturally, on a clean, monotonic,
+$ka$-independent (once normalized) tradeoff against radiated-energy
+efficiency. There is a near-free region (gate duration around
+$1$--$2\,\tau_{\mathrm{amp}}$: 4--40\% more bandwidth at 86--98\%
+efficiency) before the cost grows steep (hundreds to thousands of
+times more bandwidth at under 2\% efficiency). This is exactly the
+mechanism argued for in Section~2.2 -- time-domain truncation
+broadening the spectrum, independent of the resonator's own $Q$ --
+and is a different operating regime from the continuous one Chu's
+derivation addresses, with an honestly quantified and fairly steep
+cost, not a loophole in Chu's physics.
+
+\textbf{Caveat.} At the most aggressive gate durations for the
+larger-$ka$ (lower-$Q$) cases, the gate becomes a small fraction of
+a single radio-frequency cycle -- for example, $ka=0.5$ at
+$\texttt{gate}=0.001\,\tau_{\mathrm{amp}}$ is only 0.003 RF cycles --
+a genuinely different and harder physical regime (sub-cycle
+switching) than a fast switch acting across several RF cycles, and
+the numerical results there show mild residual non-monotonicity that
+we attribute to measurement resolution rather than a reported
+effect. The reliable part of this result is the near-free-to-moderate
+region, where the gate duration is at least one RF cycle for every
+$ka$ tested here.
+
+\subsection{V2: the bandwidth gain becomes a real $3$--$12\times$ information-rate gain}
+\label{sec:v2}
+
+\textbf{Setup.} Does V1's bandwidth gain actually let an antenna send
+more information per second? We compared two ways of using the same
+Chu-bound resonator at a matched average power budget: (1)
+conventional continuous-wave modulation at the Chu bandwidth, 1 bit
+per symbol (a deliberately conservative, binary baseline); and (2)
+\emph{burst-position keying} -- the resonator fires a single gated
+burst (V1's mechanism) into one of $N$ time slots within a repetition
+period, encoding $\log_2 N$ bits per shot purely by \emph{when} the
+burst occurs, the radio-frequency analogue of a lighthouse signaling
+by the timing of its flashes rather than their color. Two fairness
+conditions were compared, both derived analytically from
+Eqs.~\ref{eq:fbwchu} and \ref{eq:eta} (no further simulation
+needed):
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Condition A (radiated-power-matched).} Both systems
+spend the same average \emph{radiated} power -- but this ignores
+that short gates waste most of the stored energy (Eq.~\ref{eq:eta}),
+and, as described in M2 above, produces an unbounded, physically
+implausible claim.
+\item \textbf{Condition B (consumed-power-matched).} Both systems
+spend the same average power to \emph{charge/drive} the structure,
+pricing in the radiated-energy fraction $\eta(\texttt{gate})$. This
+is the honest comparison, and the one reported below.
+\end{itemize}
+
+\textbf{A useful byproduct identity.} For a Chu-bound resonator, the
+product $\mathrm{FBW}_{\mathrm{chu}}(ka)\cdot Q_{\mathrm{chu}}(ka)$ is
+\emph{independent of $ka$} -- $Q$ cancels algebraically out of
+Eq.~\ref{eq:fbwchu} -- so
+\begin{equation}
+B_{\mathrm{chu}}(ka)\cdot\tau_{\mathrm{amp}}(ka) = \frac{s-1}{\pi\sqrt{s}}
+\label{eq:universal}
+\end{equation}
+is the same dimensionless constant for every electrical size.
+Combined with V1's finding that the bandwidth/efficiency tradeoff is
+also $ka$-independent once normalized by $\tau_{\mathrm{amp}}$, the
+entire information-rate comparison collapses to a single universal,
+dimensionless problem -- no sweep over $ka$ is needed at all. This
+identity is checked directly against the implemented code, not just
+on paper, in V7 below.
+
+\textbf{Result.} Table~\ref{tab:v2} reports bits-per-second (in units
+of $1/\tau_{\mathrm{amp}}$) under condition B, as a function of
+$r_{\mathrm{mult}}$ -- a dimensionless power-budget parameter: larger
+$r_{\mathrm{mult}}$ means a more power-starved link relative to the
+resonator's own decay time.
+
+\begin{table}[h]
+\centering
+\caption{V2: bits/sec (condition B, honest comparison) vs.\ static CW, at the optimal gate duration for each power budget.}
+\label{tab:v2}
+\begin{tabular}{lccccc}
+\toprule
+$r_{\mathrm{mult}}$ & bits (static) & bits (switched, optimal) & ratio & efficiency at optimum & slots at optimum \\
+\midrule
+1     & 0.2251 & 1.3165 & $5.85\times$  & 0.39 & 10 \\
+10    & 0.1000 & 0.3202 & $3.20\times$  & 0.72 & 22 \\
+100   & 0.0100 & 0.0594 & $5.94\times$  & 0.89 & 100 \\
+1000  & 0.0010 & 0.0090 & $8.99\times$  & 0.94 & 753 \\
+10000 & 0.0001 & 0.0012 & $12.15\times$ & 0.96 & 6586 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion.} Under the honest, cost-inclusive comparison,
+burst-position keying on a gated resonator beats plain binary
+continuous-wave modulation of the same structure by $3$--$12\times$
+in bits per second at matched power, and the advantage \emph{grows}
+as the link becomes more power-constrained -- favorable news
+specifically for small, battery-limited devices. Just as
+importantly, once the real efficiency cost is priced in, the optimal
+gate duration is not the shortest one available; it is a finite,
+moderate value (efficiency 0.39--0.96 at the optimum), exactly the
+sensible result M2 predicted once the missing cost was restored.
+
+\textbf{Caveats.} (1) The static baseline is deliberately conservative
+(binary only); a fairer, higher-order modulation baseline is tested
+directly in V3. (2) A single fixed detectability-threshold energy is
+assumed sufficient for both a continuous-wave symbol and a
+burst-position marker, with no explicit noise/SNR model -- a
+simplification, not a derived result. (3) Burst-position keying's
+general energy-efficiency advantage over amplitude/phase modulation
+on peak-power-limited links is itself established, decades-old
+communication theory, not a new physical effect; this result is a
+project-specific quantification of that advantage within the gated-
+resonator framework, not a claim to new physics.
+
+\subsection{V3: the gain survives a fairer static baseline}
+
+\textbf{Setup.} V2's static baseline was deliberately weak (binary
+only). We added an $M$-ary phase-shift-keying static baseline using
+the standard textbook minimum-distance scaling for symbol energy
+against constellation size,
+$E_s(M) = E_s(2)/\sin^2(\pi/M)$, giving
+$\mathrm{bits}_{\mathrm{static}}(M, r_{\mathrm{mult}}) =
+\log_2(M)\cdot\min\!\big(B_{\mathrm{chu}}\tau_{\mathrm{amp}},\,
+\sin^2(\pi/M)/r_{\mathrm{mult}}\big)$, optimized over
+$M \in \{2, 4, 8, \dots, 65536\}$ at each power budget, and compared
+against V2's already-optimized burst-position result.
+
+\textbf{Result.} Table~\ref{tab:v3} compares the best static $M$-ary
+scheme against burst-position keying at each power budget.
+
+\begin{table}[h]
+\centering
+\caption{V3: optimal $M$-ary static baseline vs.\ burst-position keying.}
+\label{tab:v3}
+\begin{tabular}{lcccc}
+\toprule
+$r_{\mathrm{mult}}$ & best $M$ & bits/sec ($M$-ary) & bits/sec (burst-position) & ratio \\
+\midrule
+1     & 4            & 0.4502 & 1.3165 & $2.92\times$ \\
+3     & 4            & 0.3333 & 0.6915 & $2.07\times$ \\
+10    & 2 (binary)   & 0.1000 & 0.3202 & $3.20\times$ \\
+100   & 2 (binary)   & 0.0100 & 0.0594 & $5.94\times$ \\
+1000  & 2 (binary)   & 0.0010 & 0.0090 & $8.99\times$ \\
+10000 & 2 (binary)   & 0.0001 & 0.0012 & $12.15\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion.} The fairer baseline only matters in the
+bandwidth-adjacent regime ($r_{\mathrm{mult}}\lesssim 3$), where a
+modestly higher-order scheme ($M=4$) genuinely helps the static
+system, narrowing the advantage there to $2$--$3\times$ -- still a
+clear win, just a smaller one. Once the link is meaningfully
+power-constrained ($r_{\mathrm{mult}}\geq 10$, arguably the more
+realistic regime for a physically tiny, power-limited antenna),
+binary turns out to already be the \emph{optimal} static choice --
+higher-order modulation's extra bits per symbol are not worth their
+extra energy cost there, a standard result from classical modulation
+theory falling directly out of the model -- so V2's original numbers
+were already the fair comparison in the regime that matters most for
+this project's motivating use case.
+
+\subsection{V4: the gain survives a realistic, non-instantaneous switch}
+
+\textbf{Setup.} V1 and V2 both assumed an ideal, instantaneous
+switch. We modeled a finite-risetime switch using a raised-cosine
+taper and swept the risetime as a fraction of the gate duration
+itself (from 0, ideal, up to 1.0, where the taper spans the entire
+gate and there is no sharp cutoff at all), at five gate durations
+spanning V1's reliable region, for one representative electrical
+size ($ka = 0.2$; V1--V3 already showed this class of result is
+$ka$-independent once normalized, so no further sweep was repeated).
+
+\textbf{Result.} Table~\ref{tab:v4} reports occupied bandwidth
+relative to the ideal-switch case, at the same gate duration.
+
+\begin{table}[h]
+\centering
+\caption{V4: occupied bandwidth relative to the ideal-switch case, vs.\ risetime fraction of the gate.}
+\label{tab:v4}
+\begin{tabular}{lccccc}
+\toprule
+edge/gate & gate=$2\tau$ & gate=$1\tau$ & gate=$0.5\tau$ & gate=$0.2\tau$ & gate=$0.1\tau$ \\
+\midrule
+0.00 (ideal) & $1.00\times$ & $1.00\times$ & $1.00\times$ & $1.00\times$ & $1.00\times$ \\
+0.10 & $0.96\times$ & $1.03\times$ & $0.80\times$ & $0.93\times$ & $0.94\times$ \\
+0.25 & $0.96\times$ & $1.03\times$ & $0.75\times$ & $0.92\times$ & $0.96\times$ \\
+0.50 & $1.04\times$ & $0.94\times$ & $0.80\times$ & $1.00\times$ & $1.03\times$ \\
+0.75 & $1.11\times$ & $1.09\times$ & $0.98\times$ & $1.20\times$ & $1.23\times$ \\
+1.00 (spans whole gate) & $1.34\times$ & $1.49\times$ & $1.45\times$ & $1.74\times$ & $1.79\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion.} V1's core finding is robust to realistic switch
+imperfection: for risetimes up to about half the gate duration,
+occupied bandwidth stays within roughly 25\% of the ideal value (and
+sometimes slightly below it -- a smoother edge produces fewer
+spectral sidelobes than an abrupt cutoff, a real but modest effect).
+Importantly, the gain does not collapse back toward the static Chu
+value even for much slower switches; it grows further instead, since
+any truncation or gradual tapering of the decay still broadens the
+spectrum relative to the fully natural decay. This result therefore
+does not depend on access to an implausibly fast or ideal switch --
+a reasonably fast one, relative to the intended burst duration,
+captures most of the effect.
+
+\subsection{V5: recycling wasted energy helps, and never hurts}
+
+\textbf{Setup.} V2 assumed every shot's undischarged energy --
+$1-\eta(\texttt{gate})$ of what was stored -- is simply lost. We
+modeled a recovery circuit of efficiency $\rho$ that captures that
+fraction and returns it to the energy reservoir for the \emph{next}
+shot, so the fresh energy that must be supplied per shot becomes
+$E_{\mathrm{store}}\big(1-\rho(1-\eta(\texttt{gate}))\big)$ instead
+of the full $E_{\mathrm{store}}$. This generalizes V2's repetition-
+period formula exactly: $\rho=0$ reproduces V2, and
+$\rho=1$ (an idealization no real circuit achieves) makes the fresh
+energy required independent of gate duration altogether. We swept
+$\rho \in \{0, 0.3, 0.5, 0.7, 0.9, 0.99\}$, re-optimizing gate
+duration at each $(\rho, r_{\mathrm{mult}})$ pair.
+
+\textbf{Result.} Table~\ref{tab:v5} shows the bits-per-second ratio
+relative to V2's no-recovery optimum.
+
+\begin{table}[h]
+\centering
+\caption{V5: bits/sec ratio relative to V2's no-recovery optimum, with the recovery-optimal gate shrinking as $\rho$ grows.}
+\label{tab:v5}
+\begin{tabular}{lcccc}
+\toprule
+$r_{\mathrm{mult}}$ & $\rho=0$ (V2) & $\rho=0.5$ & $\rho=0.9$ & $\rho=0.99$ \\
+\midrule
+1     & $1.00\times$ & $1.26\times$ & $2.09\times$ & $3.70\times$ \\
+10    & $1.00\times$ & $1.14\times$ & $1.56\times$ & $2.33\times$ \\
+100   & $1.00\times$ & $1.07\times$ & $1.29\times$ & $1.73\times$ \\
+1000  & $1.00\times$ & $1.04\times$ & $1.18\times$ & $1.47\times$ \\
+10000 & $1.00\times$ & $1.03\times$ & $1.12\times$ & $1.33\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $r_{\mathrm{mult}}=1$, the recovery-optimal gate duration at
+$\rho=0.99$ is $0.013\,\tau_{\mathrm{amp}}$, versus
+$0.251\,\tau_{\mathrm{amp}}$ with no recovery -- confirming that
+better recovery pushes the optimal strategy toward much more
+aggressive gating.
+
+\textbf{Conclusion.} Energy recovery monotonically improves bits per
+second at every $(\rho, r_{\mathrm{mult}})$ tested and never hurts,
+which is consistent with the model's structure: recovering energy
+can only reduce what must be freshly supplied. The benefit is
+largest precisely where the system is least power-starved and
+recovery is most efficient, up to $3.7\times$ over V2's already
+strong result. The load-bearing design implication is that as
+recovery efficiency improves, the optimal gating strategy shifts
+toward shorter gates -- the near-free, high-efficiency gate choices
+that were optimal without recovery stop being optimal once a
+recovery path exists.
+
+\subsection{V6: the largest recovery gains are realizable only for small, high-$Q$ structures}
+
+\textbf{Setup.} V5's bits-per-second optimization is
+$ka$-independent, but the \emph{absolute} gate duration it
+recommends is not: the number of RF cycles contained within a gate
+equals $\texttt{gate\_mult}\cdot Q_{\mathrm{chu}}(ka)/\pi$, which
+falls as $ka$ grows and $Q$ shrinks. We computed the RF-cycle count
+at V5's recovery-optimal gate across V1's five electrical sizes, at
+three representative power budgets and four recovery efficiencies.
+
+\textbf{Result.} Table~\ref{tab:v6} reports the cycle count at
+$r_{\mathrm{mult}}=1$; an asterisk marks a sub-cycle result, i.e.\
+one requiring a switch faster than a single RF period.
+
+\begin{table}[h]
+\centering
+\caption{V6: RF cycles at the recovery-optimal gate, $r_{\mathrm{mult}}=1$. Asterisk = sub-cycle, outside V1's assumed multi-cycle switch regime.}
+\label{tab:v6}
+\begin{tabular}{lcccc}
+\toprule
+$\rho$ & $ka=0.05$ & $ka=0.2$ & $ka=0.3$ & $ka=0.5$ \\
+\midrule
+0.00 & 641 cyc & 10.4 cyc & 3.2 cyc & \textbf{0.80 cyc*} \\
+0.50 & 454 cyc & 7.4 cyc  & 2.3 cyc & \textbf{0.57 cyc*} \\
+0.90 & 161 cyc & 2.6 cyc  & \textbf{0.81 cyc*} & \textbf{0.20 cyc*} \\
+0.99 & 32 cyc  & \textbf{0.52 cyc*} & \textbf{0.16 cyc*} & \textbf{0.04 cyc*} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion.} The smallest electrical size tested ($ka=0.05$,
+the highest-$Q$ structure) stays comfortably multi-cycle -- tens to
+thousands of RF cycles -- across every condition tested, so V5's
+full benefit is realizable there without qualification. For larger
+$ka$ (lower $Q$), the picture changes: at $ka=0.5$, even the
+no-recovery ($\rho=0$) V2 optimum is already sub-cycle, and every
+recovery efficiency tested pushes it further sub-cycle. This means
+V5's most dramatic numbers (up to $3.7\times$ at $\rho=0.99$) are an
+honest, fully realizable claim only for small-$ka$, high-$Q$
+structures; for $ka\geq 0.3$ at high recovery efficiency, the
+``optimal'' gate this model recommends would need a switch faster
+than a single RF period -- a genuinely different, harder physical
+regime than this project's assumed switch model covers, flagged
+honestly rather than absorbed into an unqualified headline number.
+The underlying $ka$-independent bits-per-second mathematics in V5
+remains correct; this bounds \emph{which physical structures} can
+actually realize the largest gains.
+
+\subsection{V7: the key analytical identity, checked directly against the code}
+
+\textbf{Setup.} The identity behind Eq.~\ref{eq:universal} -- that
+$B_{\mathrm{chu}}(ka)\cdot\tau_{\mathrm{amp}}(ka)$ is independent of
+$ka$ -- had only ever been derived on paper, and had never been
+checked against the actual implementations in
+\texttt{chu\_limit.py} and \texttt{gated\_resonator.py}, which were
+written and tested separately from each other. We computed
+$\mathrm{FBW}_{\mathrm{chu}}(ka)\cdot f_0 \cdot
+\tau_{\mathrm{amp}}(f_0, Q_{\mathrm{chu}}(ka))$ directly across ten
+$ka$ values spanning a $200\times$ range, from 0.01 to 2.0 --
+deliberately including $ka=2.0$, well outside Chu's intended
+electrically-small regime, since the identity is purely algebraic
+and should not depend on the physical regime.
+
+\textbf{Result.} Every one of the ten $ka$ values gave
+$B_{\mathrm{chu}}\cdot\tau_{\mathrm{amp}} = 0.22507908\ldots$,
+identical to the last printed digit; the relative spread across the
+full $200\times$ range was $3.70\times 10^{-16}$, i.e.\ machine
+epsilon for 64-bit floating point.
+
+\textbf{Conclusion.} Confirmed exactly as the paper derivation
+predicted, now against the real implementation rather than algebra
+alone. This closes a real, if low-probability, gap -- the two
+modules could in principle have drifted out of consistency with each
+other without any existing test catching it, since neither module's
+own tests cross-check the other. No implementation bug was found;
+this check is now kept as a permanent regression test.
+
+\subsection{V8: the bandwidth-gain shape is not an artifact of the 90\%-power threshold}
+
+\textbf{Setup.} V1--V4 all used a 90\%-power occupied-bandwidth
+metric. We reran V1's core gate-duration sweep ($ka=0.2$) at 50\%,
+90\%, and 99\% power thresholds, comparing each gated case against
+that \emph{same threshold}'s own natural, ungated baseline, per the
+M1 same-footing convention.
+
+\textbf{Result.} Table~\ref{tab:v8} shows the bandwidth ratio to each
+threshold's own natural baseline.
+
+\begin{table}[h]
+\centering
+\caption{V8: bandwidth ratio to that threshold's own natural baseline, across three power thresholds.}
+\label{tab:v8}
+\begin{tabular}{lccc}
+\toprule
+$\texttt{gate}/\tau_{\mathrm{amp}}$ & ratio @ 50\% power & ratio @ 90\% power & ratio @ 99\% power \\
+\midrule
+2.0  & $1.29\times$   & $1.04\times$   & $1.04\times$ \\
+1.0  & $2.14\times$   & $1.35\times$   & $1.32\times$ \\
+0.5  & $3.85\times$   & $2.33\times$   & $2.10\times$ \\
+0.1  & $18.96\times$  & $8.22\times$   & $10.95\times$ \\
+0.01 & $221.97\times$ & $159.12\times$ & $137.82\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion.} The qualitative shape -- bandwidth ratio growing
+monotonically and substantially as the gate shortens -- holds at
+every threshold tested. The 50\% (``core'') bandwidth is consistently
+\emph{more} sensitive than 90\%/99\% at a given gate duration, which
+makes physical sense: a narrower reference band is proportionally
+more disturbed by the same absolute spectral broadening than a wider
+one. One honest caveat: the 90\%-vs-99\% ordering is not monotonic
+across the whole gate range (99\% gives a larger ratio than 90\% at
+$\texttt{gate}=0.1\,\tau_{\mathrm{amp}}$ but a smaller one at
+$\texttt{gate}=0.01\,\tau_{\mathrm{amp}}$), a real but minor effect
+from how sidelobe energy redistributes at very short gates, not to
+be over-interpreted. The 90\% threshold used throughout V1--V4 was
+not an artifact driving the qualitative result.
+
+\subsection{V9: a more realistic, lossy recovery circuit still never falls below the no-recovery baseline}
+
+\textbf{Setup.} V5 treated the recovery efficiency $\rho$ as free and
+independent of gate duration. We modeled a more realistic recovery
+circuit with a nominal efficiency and a \emph{fixed} loss (as a
+fraction of per-shot stored energy, independent of gate duration -- a
+plausible stand-in for real switching and rectifier losses), giving
+an effective, gate-dependent efficiency
+\begin{equation}
+\rho_{\mathrm{eff}}(\texttt{gate}) =
+\max\!\Big(0,\; \rho_{\mathrm{nominal}} -
+\frac{\texttt{loss\_frac}}{1-\eta(\texttt{gate})}\Big),
+\label{eq:rhoeff}
+\end{equation}
+which reduces exactly to V5 at $\texttt{loss\_frac}=0$, and in which
+the same fixed loss matters proportionally more as the gate lengthens
+(since less energy is left undischarged to recover from). We swept
+$\texttt{loss\_frac} \in \{0, 0.01, 0.05, 0.1, 0.2\}$ at
+$\rho_{\mathrm{nominal}}=0.9$, re-optimizing gate duration at each
+point.
+
+\textbf{Result.} Table~\ref{tab:v9} shows bits-per-second relative to
+V5's idealized (gate-independent-$\rho$) optimum.
+
+\begin{table}[h]
+\centering
+\caption{V9: bits/sec relative to V5's idealized optimum, $\rho_{\mathrm{nominal}}=0.9$, across fixed circuit losses.}
+\label{tab:v9}
+\begin{tabular}{lcccc}
+\toprule
+$\texttt{loss\_frac}$ & $r_{\mathrm{mult}}=1$ & $r_{\mathrm{mult}}=10$ & $r_{\mathrm{mult}}=100$ & $r_{\mathrm{mult}}=1000$ \\
+\midrule
+0.00 (ideal, = V5) & 1.000 & 1.000 & 1.000 & 1.000 \\
+0.01 & 0.969 & 0.976 & 0.981 & 0.983 \\
+0.05 & 0.871 & 0.899 & 0.917 & 0.928 \\
+0.10 & 0.786 & 0.828 & 0.857 & 0.874 \\
+0.20 & 0.674 & 0.730 & 0.773 & 0.849 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The optimal gate duration shifts longer (less aggressive) as the
+fixed loss grows; at $r_{\mathrm{mult}}=100$/$1000$, a 20\% fixed
+loss already pushes the optimum all the way back to the exact
+no-recovery (V2) gate choice, with the optimizer correctly
+recognizing that recovery is not worth using at that point.
+
+\textbf{Conclusion.} V5's benefit degrades gracefully, not
+catastrophically, as realistic circuit losses are added -- even a
+10\% fixed loss retains 79--87\% of the idealized gain across the
+power-budget range tested. Crucially, the model never performs worse
+than V2's no-recovery baseline at any loss level, because the
+optimizer can always fall back to a gate choice where the fixed loss
+dominates and effectively stops using recovery at all --
+a correct and reassuring floor built into the model, not an
+artifact of the sweep.
+
+% ============================================================
+\section{Discussion}
+\label{sec:discussion}
+% ============================================================
+
+\subsection{Does this break Chu's limit?}
+
+No, and this is worth stating plainly rather than letting the
+headline bandwidth and information-rate numbers above imply
+otherwise. Chu's 1948 theorem, and McLean's tightened 1996 form of
+it, apply to a \emph{static, linear, time-invariant} antenna: one
+that behaves identically at every moment of its operation. Every
+result in this paper concerns a genuinely different mode of
+operation -- slow charge, sudden release -- that those proofs were
+never about in the first place, in the same way that ``how fast can
+a parked car go'' and ``how fast can a car go once you floor the
+accelerator'' are different questions with different, non-competing
+answers. We have not found a loophole in Chu's physics. We have
+confirmed, across nine independent checks that each tried to find a
+reason the previous one was wrong, that operating the same physical
+antenna in this different, pulsed way yields more usable bandwidth
+and more bits per second than running it the static way, at a real,
+honestly quantified cost in wasted energy -- a cost that shrinks as
+the energy-recovery side of the system is designed more carefully,
+and that we have bounded rather than ignored at every step (V1's
+sub-cycle caveat, V6's feasibility bound, V9's realistic-loss
+degradation).
+
+\subsection{Scope and what real validation would require}
+
+This paper reports results from a from-scratch software simulation
+of a simplified, textbook-style RLC circuit model. It is not an
+electromagnetic field simulation, and nothing described here has
+been built or measured in hardware. Every one of the nine findings
+above is backed by an openly available Python script, cross-checked
+by an 81-test automated regression suite, and every number quoted in
+Tables~\ref{tab:v1}--\ref{tab:v9} comes directly from that code's own
+output. We consider this a legitimate and useful first-pass
+feasibility study -- it is exactly the kind of back-of-the-envelope
+circuit modeling an antenna engineer would do before committing to
+building anything -- but it is only a first pass. The honest next
+step, if this line of work is pursued further, is validating these
+predictions against a full electromagnetic simulation (using a
+proper antenna-design tool that solves Maxwell's equations directly
+for the structure's actual geometry, rather than a lumped RLC
+approximation) or an actual physical prototype equipped with a real
+fast switch and a real energy-recovery circuit. Both are outside
+what a reduced-order circuit-level simulation like this one can
+settle on its own, and we make no claim that it does.
+
+% ============================================================
+\section*{Acknowledgments}
+% ============================================================
+
+Claude (Anthropic) was used throughout this project as a coding and
+research assistant: implementing the simulation code, running the
+nine experiments described above, and drafting text including this
+paper. All experimental design choices, the decision to run each
+check specifically trying to overturn the previous one, and the
+interpretation of every result and caveat reported here, are the
+author's.
+
+% ============================================================
+\section*{References}
+% ============================================================
+
+\begin{enumerate}[leftmargin=1.5em]
+\item L.\ J.\ Chu, ``Physical Limitations of Omni-Directional
+Antennas,'' \emph{Journal of Applied Physics}, vol.\ 19, pp.\
+1163--1175, 1948.
+\item J.\ S.\ McLean, ``A re-examination of the fundamental limits on
+the radiation Q of electrically small antennas,'' \emph{IEEE
+Transactions on Antennas and Propagation}, vol.\ 44, no.\ 5, pp.\
+672--676, 1996.
+\item C.\ E.\ Baum, unpublished research notes on switched-oscillator
+and time-varying radiating structures, summarized in this project's
+accompanying brainstorm document
+(\texttt{../Baum\_Notes\_Breakthrough\_Opportunities.md}, Section~3).
+No formal publication of this specific switched-energy idea is cited
+here; the notes are the originating source of the research question
+this paper investigates, not a claim of prior quantitative results.
+\end{enumerate}
+
+\end{document}
