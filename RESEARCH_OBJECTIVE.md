@@ -21,8 +21,8 @@ that shot).
 
 This is deliberately narrower than "build a Chu-beating antenna" --
 that needs real hardware (GaN/SiC switches, a real radiating
-structure) this project does not have. The tractable, honestly
-pursuable version is: **characterize, with a reduced-order circuit
+structure) this project does not have. The tractable version is:
+**characterize, with a reduced-order circuit
 model, the bandwidth-vs-efficiency tradeoff curve that gated energy
 release produces at a given electrical size, relative to the static
 Chu baseline for that same size.**
@@ -41,7 +41,7 @@ an acceptable, valuable outcome.
 As of 2026-12-23 (project start):
 - No prior work in this repository. This is a fresh RSI research
   line, sibling to `../sem-ai/`, following the same protocol
-  (persistent research-state files, local git, honest write-ups of
+  (persistent research-state files, local git, plain write-ups of
   negative results, no remote push/deploy).
 - Physics baseline: Chu (1948) / McLean (1996) lower bound on
   radiation Q for an electrically small antenna,
@@ -58,7 +58,7 @@ As of 2026-12-23 (project start):
   mechanism, not just a number.
 - A claim that fails to replicate, or that turns out to be a
   relabeling of the same Chu tradeoff rather than a genuine gain,
-  must be recorded honestly (in VALIDATED_KNOWLEDGE.md as a refuted
+  must be recorded (in VALIDATED_KNOWLEDGE.md as a refuted
   hypothesis, or FAILED_EXPERIMENTS.md), not dropped quietly.
 - "Beating Chu" is judged on a matched-ka, matched-radiated-energy
   (or explicitly reported energy-efficiency cost) basis -- never

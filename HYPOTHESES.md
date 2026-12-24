@@ -44,14 +44,14 @@ per energy-expenditure event instead of 1, as long as timing
 resolution (set by how short the gate/burst can be made) allows many
 slots per repetition period.
 
-**Falsification:** if accounting honestly for V1's radiated-energy
+**Falsification:** if accounting fully for V1's radiated-energy
 inefficiency (short gates waste most of the stored energy, so more
 total energy must be consumed per shot to hit the same *radiated*
 energy target) erases the gain -- i.e. if the CONSUMED-power-matched
 comparison (not just the radiated-power-matched one) shows no
 advantage -- H2 is refuted as stated.
 
-**Status:** CONFIRMED (V2), under the honest consumed-power-matched
+**Status:** CONFIRMED (V2), under the consumed-power-matched
 comparison -- see VALIDATED_KNOWLEDGE.md V2.
 
 ## H3. Recovering a fraction of a gated shot's undischarged energy

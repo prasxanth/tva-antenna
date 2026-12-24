@@ -22,7 +22,7 @@ ka-independent comparison (Chu's FBW*Q product is a universal
 constant) between PPM-via-gating and binary CW modulation at matched
 power. A naive radiated-power-matched comparison wrongly suggested
 unbounded gains from ever-shorter gates (missing V1's efficiency
-cost); the honest consumed-power-matched comparison shows a genuine
+cost); the consumed-power-matched comparison shows a genuine
 finite optimum gate duration and a real 3-12x bits/sec advantage for
 PPM, growing with how power-constrained the link is. Recorded the
 "unbounded gain = missing cost" lesson as M2.
@@ -77,7 +77,7 @@ test.
 Checked whether V1's tradeoff shape is an artifact of the 90%-power
 bandwidth threshold used throughout V1-V4. Reran at 50% and 99%
 power too. Qualitative shape holds at every threshold, with expected
-numeric differences; one minor, honestly-noted non-monotonicity in
+numeric differences; one minor non-monotonicity in
 the 90%-vs-99% ordering at very short gates.
 
 ## 2026-12-23 -- V9: realistic recovery circuit, benefit degrades gracefully

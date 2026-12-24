@@ -41,16 +41,15 @@ allows for a static one?
 
 We built a from-scratch computer simulation (no physical antenna, no
 EM-field solver — a simplified circuit model, the way engineers
-rough out an idea before building hardware) to find out, honestly
-reporting whatever we found — including the parts that didn't work
-as hoped.
+rough out an idea before building hardware) to find out, reporting
+whatever we found — including the parts that didn't work as hoped.
 
 ## What we actually found (in plain English)
 
 We ran nine separate checks. Every single one came back "yes, this
 holds up" — none of our results got reversed by a later, harder look.
 That's the good news. The careful news is: it comes with real,
-quantified costs, which we found honestly and did not hide.
+quantified costs, which we measured and did not hide.
 
 **1. Cutting the energy release short really does widen the signal
 (V1).** Think of a bell. Let it ring out naturally and it rings at one
@@ -121,7 +120,7 @@ filament can respond). For the smallest, highest-quality antennas
 tested, this isn't an issue — the full benefit is realistically
 achievable. For larger, lower-quality ones, the most dramatic recovery
 numbers would need switching speeds beyond what this project assumes
-is realistic, so we flagged that honestly rather than claiming an
+is realistic, so we flagged that limit rather than claiming an
 unqualified win.
 
 **7. We double-checked our own math against our own code (V7).** A
@@ -163,7 +162,7 @@ different questions. We didn't find a loophole in Chu's physics; we
 confirmed that operating a small antenna in this different,
 switched/pulsed way gets you more usable bandwidth than running the
 same physical antenna the old, static way — at a cost (wasted energy)
-that we measured honestly in every scenario, and which gets smaller
+that we measured in every scenario, and which gets smaller
 the more cleverly you design the energy-recovery side of the system.
 
 ## What this is, and isn't
@@ -178,7 +177,7 @@ this repository), and every table of numbers quoted above comes
 straight from that code's own output — nothing is hand-waved or
 eyeballed.
 
-The honest next step, if someone wanted to take this further, would
+The clear next step, if someone wanted to take this further, would
 be validating these predictions against a real electromagnetic
 simulation (like an antenna-design tool) or an actual physical
 prototype, both of which are outside the scope of what a from-scratch

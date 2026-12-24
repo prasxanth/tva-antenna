@@ -3,7 +3,7 @@
 A from-scratch simulation research project, sibling to `../sem-ai/`,
 following the same RSI (Recursive Self-Improving) research protocol:
 persistent research-state files, local-only git checkpoints, and
-honest write-ups of negative/refuted results alongside confirmed
+plain write-ups of negative/refuted results alongside confirmed
 ones.
 
 ## The question
@@ -50,7 +50,7 @@ same-metric instead).
 higher *information* rate? Burst-position keying (PPM) on the gated
 resonator beats plain binary CW modulation of the same structure by
 3-12x in bits/sec at a matched power budget -- but only once V1's
-own radiated-energy inefficiency is honestly priced in (the naive
+own radiated-energy inefficiency is fully priced in (the naive
 version, which ignores that cost, wrongly suggests "shorter gates
 are always better, without limit," which was the tell that a cost
 was missing -- see `METHODOLOGY.md` M2). With the cost included,

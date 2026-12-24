@@ -11,7 +11,7 @@
 \usepackage{parskip}
 
 \title{\textbf{Can a Small Antenna Borrow Bandwidth from the Future?\\
-A Small, Honest Simulation Study of Switched-Energy Operation\\
+A Simulation Study of Switched-Energy Operation\\
 Against the Chu Limit}}
 
 \author{Prashanth Kumar\\ \small{Independent research}}
@@ -43,7 +43,7 @@ widens its radiated bandwidth beyond what the same physical
 structure radiates when left to ring down naturally, and -- more
 importantly -- this translates into a real 3--12$\times$ gain in
 bits transmitted per second at matched average power, when the
-energy that a short cutoff wastes is honestly priced into the
+energy that a short cutoff wastes is fully priced into the
 comparison. The gain survives a fairer baseline modulation scheme, a
 realistic (non-instantaneous) switch, and even improves further with
 a plausible energy-recovery circuit. It also comes with real,
@@ -145,9 +145,8 @@ its own early conclusions rather than simply confirm what seemed
 promising. Section~\ref{sec:methodology} describes two
 general-purpose mistakes this caught and fixed before any result was
 trusted; every one of the nine numbered findings in
-Section~\ref{sec:results} is reported together with its honest
-caveats, exactly as they were found, with none smoothed over or
-dropped.
+Section~\ref{sec:results} is reported together with its caveats,
+exactly as they were found, with none smoothed over or dropped.
 
 % ============================================================
 \section{Background: the static limit and the gating mechanism}
@@ -253,7 +252,9 @@ otherwise -- of the total spectral power). Nine experiment scripts,
 each addressing one numbered finding (V1 through V9 below), build on
 these two modules. All code, and an 81-test automated regression
 suite confirming it behaves as documented, is included in the project
-repository alongside this paper.
+repository alongside this paper, publicly available at
+\url{https://github.com/prasxanth/tva-antenna}, so every number
+reported below can be regenerated directly from source.
 
 This is deliberately a reduced-order, circuit-level model, not an
 electromagnetic field simulation and not a physical prototype. That
@@ -378,7 +379,7 @@ times more bandwidth at under 2\% efficiency). This is exactly the
 mechanism argued for in Section~2.2 -- time-domain truncation
 broadening the spectrum, independent of the resonator's own $Q$ --
 and is a different operating regime from the continuous one Chu's
-derivation addresses, with an honestly quantified and fairly steep
+derivation addresses, with a quantified and fairly steep
 cost, not a loophole in Chu's physics.
 
 \textbf{Caveat.} At the most aggressive gate durations for the
@@ -419,7 +420,7 @@ implausible claim.
 \item \textbf{Condition B (consumed-power-matched).} Both systems
 spend the same average power to \emph{charge/drive} the structure,
 pricing in the radiated-energy fraction $\eta(\texttt{gate})$. This
-is the honest comparison, and the one reported below.
+is the fair comparison, and the one reported below.
 \end{itemize}
 
 \textbf{A useful byproduct identity.} For a Chu-bound resonator, the
@@ -446,7 +447,7 @@ resonator's own decay time.
 
 \begin{table}[h]
 \centering
-\caption{V2: bits/sec (condition B, honest comparison) vs.\ static CW, at the optimal gate duration for each power budget.}
+\caption{V2: bits/sec (condition B, cost-inclusive comparison) vs.\ static CW, at the optimal gate duration for each power budget.}
 \label{tab:v2}
 \begin{tabular}{lccccc}
 \toprule
@@ -461,7 +462,7 @@ $r_{\mathrm{mult}}$ & bits (static) & bits (switched, optimal) & ratio & efficie
 \end{tabular}
 \end{table}
 
-\textbf{Conclusion.} Under the honest, cost-inclusive comparison,
+\textbf{Conclusion.} Under the cost-inclusive comparison,
 burst-position keying on a gated resonator beats plain binary
 continuous-wave modulation of the same structure by $3$--$12\times$
 in bits per second at matched power, and the advantage \emph{grows}
@@ -667,13 +668,13 @@ full benefit is realizable there without qualification. For larger
 $ka$ (lower $Q$), the picture changes: at $ka=0.5$, even the
 no-recovery ($\rho=0$) V2 optimum is already sub-cycle, and every
 recovery efficiency tested pushes it further sub-cycle. This means
-V5's most dramatic numbers (up to $3.7\times$ at $\rho=0.99$) are an
-honest, fully realizable claim only for small-$ka$, high-$Q$
+V5's most dramatic numbers (up to $3.7\times$ at $\rho=0.99$) are a
+fully realizable claim only for small-$ka$, high-$Q$
 structures; for $ka\geq 0.3$ at high recovery efficiency, the
 ``optimal'' gate this model recommends would need a switch faster
 than a single RF period -- a genuinely different, harder physical
 regime than this project's assumed switch model covers, flagged
-honestly rather than absorbed into an unqualified headline number.
+explicitly rather than absorbed into an unqualified headline number.
 The underlying $ka$-independent bits-per-second mathematics in V5
 remains correct; this bounds \emph{which physical structures} can
 actually realize the largest gains.
@@ -741,7 +742,7 @@ every threshold tested. The 50\% (``core'') bandwidth is consistently
 \emph{more} sensitive than 90\%/99\% at a given gate duration, which
 makes physical sense: a narrower reference band is proportionally
 more disturbed by the same absolute spectral broadening than a wider
-one. One honest caveat: the 90\%-vs-99\% ordering is not monotonic
+one. One caveat: the 90\%-vs-99\% ordering is not monotonic
 across the whole gate range (99\% gives a larger ratio than 90\% at
 $\texttt{gate}=0.1\,\tau_{\mathrm{amp}}$ but a smaller one at
 $\texttt{gate}=0.01\,\tau_{\mathrm{amp}}$), a real but minor effect
@@ -828,7 +829,7 @@ confirmed, across nine independent checks that each tried to find a
 reason the previous one was wrong, that operating the same physical
 antenna in this different, pulsed way yields more usable bandwidth
 and more bits per second than running it the static way, at a real,
-honestly quantified cost in wasted energy -- a cost that shrinks as
+quantified cost in wasted energy -- a cost that shrinks as
 the energy-recovery side of the system is designed more carefully,
 and that we have bounded rather than ignored at every step (V1's
 sub-cycle caveat, V6's feasibility bound, V9's realistic-loss
@@ -846,7 +847,7 @@ Tables~\ref{tab:v1}--\ref{tab:v9} comes directly from that code's own
 output. We consider this a legitimate and useful first-pass
 feasibility study -- it is exactly the kind of back-of-the-envelope
 circuit modeling an antenna engineer would do before committing to
-building anything -- but it is only a first pass. The honest next
+building anything -- but it is only a first pass. The clear next
 step, if this line of work is pursued further, is validating these
 predictions against a full electromagnetic simulation (using a
 proper antenna-design tool that solves Maxwell's equations directly

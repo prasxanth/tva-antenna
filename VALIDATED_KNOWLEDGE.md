@@ -64,7 +64,7 @@ the mechanism H1 predicted (time-domain truncation broadens the
 spectrum per the ordinary time-bandwidth relation, independent of
 the resonator's own Q) -- not a violation of Chu's physics, but a
 different operating regime (pulsed/gated, not continuous) that Chu's
-derivation does not cover, with an honestly quantified and fairly
+derivation does not cover, with a quantified and fairly
 steep cost.
 
 **Caveat (recorded, not hidden):** at the most aggressive gate
@@ -79,7 +79,7 @@ not a reported finding). Numbers in the near-free-to-moderate region
 here) are the reliable part of this result.
 
 ## V2: switch-timing (pulse-position) keying beats static CW
-modulation by 3-12x in bits/sec at matched power, under an honest
+modulation by 3-12x in bits/sec at matched power, under a
 accounting of V1's gating inefficiency -- with a genuine, finite
 optimum gate duration, not "shorter is always better"
 
@@ -100,7 +100,7 @@ simulation needed, closed forms from V1 + Chu):
   (see M2 below).
 - **(B) consumed-power-matched**: both systems spend the same
   average power to *charge/drive* the structure, pricing in V1's
-  radiated-energy fraction eta(gate). This is the honest comparison.
+  radiated-energy fraction eta(gate). This is the fair comparison.
   `src/tva/switch_timing_information_rate_experiment.py`.
 
 **Analytical shortcut (a byproduct finding in its own right):** for
@@ -112,7 +112,7 @@ bandwidth/efficiency tradeoff was also ka-independent once
 normalized by tau_amp, this whole comparison reduces to a single
 universal, dimensionless problem -- no need to sweep ka at all.
 
-**Result (condition B, honest comparison; r_mult = how power-starved
+**Result (condition B, cost-inclusive comparison; r_mult = how power-starved
 the link is relative to the resonator's own decay time -- larger
 means less average power available):**
 
@@ -126,7 +126,7 @@ means less average power available):**
 
 (bits in units of 1/tau_amp; full 9-point sweep in the script.)
 
-**Conclusion.** H2 is CONFIRMED under the honest (B) comparison:
+**Conclusion.** H2 is CONFIRMED under the cost-inclusive (B) comparison:
 PPM-via-gating beats plain binary CW modulation of the same
 Chu-bound structure by 3-12x in bits/sec at matched power, with the
 advantage GROWING as the link becomes more power-constrained. Just
@@ -334,7 +334,7 @@ NO-RECOVERY (rho=0) V2 optimum is already sub-cycle (0.80 cycles),
 and every recovery efficiency tested pushes it further sub-cycle. At
 ka=0.3, recovery efficiencies above ~0.5-0.9 cross into sub-cycle
 territory. This means V5's most dramatic numbers (up to 3.7x gain at
-rho=0.99) are an honest, fully-realizable claim only for small-ka,
+rho=0.99) are a fully-realizable claim only for small-ka,
 high-Q structures; for ka>=0.3 at high recovery efficiency, the
 "optimal" gate this model recommends would need a switch faster than
 one RF period, which V1 already flagged as a different, harder
@@ -402,7 +402,7 @@ holds at every threshold tested. The 50% ("core") bandwidth is
 consistently MORE sensitive (bigger ratios) than 90%/99% at a given
 gate duration, which makes sense: a narrower reference band is
 proportionally more disturbed by the same absolute spectral
-broadening than a wider one. One honest caveat: the 90% vs. 99%
+broadening than a wider one. One caveat: the 90% vs. 99%
 ordering itself is not monotonic across the whole gate range (99%
 gives a bigger ratio than 90% at gate=0.1*tau_amp, but a SMALLER one
 at gate=0.01*tau_amp) -- a real, if minor, effect from how sidelobe

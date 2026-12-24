@@ -30,7 +30,7 @@ closed, or superseded.
 8. **DONE, CONFIRMED: sensitivity to the bandwidth-measurement
    convention.** See V8. The qualitative tradeoff shape (monotonic
    bandwidth growth as gate shortens) holds at 50% and 99% power
-   thresholds too, not just 90%. Minor, honestly-noted caveat: the
+   thresholds too, not just 90%. Minor caveat: the
    90%-vs-99% ordering isn't monotonic across the whole gate range
    (crosses over at very short gates) -- a real but minor effect.
 9. **DONE, CONFIRMED: explicit ka-independence check for V2/V3/V5.**
@@ -39,7 +39,7 @@ closed, or superseded.
    200x ka range -- confirmed to machine precision. No implementation
    drift found between chu_limit.py and gated_resonator.py.
 2. **DONE, CONFIRMED: H2 -- switch-timing-coded information rate.**
-   See V2. Under an honest consumed-power-matched comparison (pricing
+   See V2. Under a consumed-power-matched comparison (pricing
    in V1's gating inefficiency), burst-position keying beats plain
    binary CW modulation by 3-12x in bits/sec at matched power, with
    a genuine finite optimum gate duration (not "shorter is always
