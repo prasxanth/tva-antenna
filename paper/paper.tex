@@ -242,17 +242,24 @@ ignored exactly this cost.
 
 All nine findings below come from a from-scratch Python simulation
 built around two modules: \texttt{chu\_limit.py}, which implements
-Eqs.~\ref{eq:qchu}--\ref{eq:fbwchu} as the static yardstick, and
-\texttt{gated\_resonator.py}, which implements Eqs.~\ref{eq:decay}--\ref{eq:eta}
-plus a numerical waveform simulator and spectrum analyzer used to
-measure occupied bandwidth directly from a simulated radiated
-waveform (via an FFT, with the smallest frequency band around the
-carrier that contains a chosen fraction -- 90\% unless stated
-otherwise -- of the total spectral power). Nine experiment scripts,
-each addressing one numbered finding (V1 through V9 below), build on
-these two modules. All code, and an 81-test automated regression
-suite confirming it behaves as documented, is included in the project
-repository alongside this paper, publicly available at
+Eqs.~\ref{eq:qchu}--\ref{eq:fbwchu} as the static yardstick (``how
+wide a band could a normal, unchanging antenna manage at this size''),
+and \texttt{gated\_resonator.py}, which implements
+Eqs.~\ref{eq:decay}--\ref{eq:eta} plus a numerical waveform simulator
+and spectrum analyzer. In plain terms, that simulator plays out the
+swing-and-sudden-stop story numerically: it builds the actual
+decaying radio wave, chops it off at the chosen gate time, and then
+measures how wide a band of frequencies the chopped wave actually
+occupies (via an FFT -- the standard way of asking ``which frequencies
+is this wiggly signal actually made of'' -- taking the smallest band
+around the carrier that holds a chosen fraction, 90\% unless stated
+otherwise, of the signal's total energy, the same idea as asking how
+wide a speaker's cone has to wiggle to reproduce 90\% of a sound's
+loudness). Nine experiment scripts, each addressing one numbered
+finding (V1 through V9 below), build on these two modules. All code,
+and an 81-test automated regression suite confirming it behaves as
+documented, is included in the project repository alongside this
+paper, publicly available at
 \url{https://github.com/prasxanth/tva-antenna}, so every number
 reported below can be regenerated directly from source.
 
@@ -488,9 +495,16 @@ resonator framework, not a claim to new physics.
 \subsection{V3: the gain survives a fairer static baseline}
 
 \textbf{Setup.} V2's static baseline was deliberately weak (binary
-only). We added an $M$-ary phase-shift-keying static baseline using
-the standard textbook minimum-distance scaling for symbol energy
-against constellation size,
+only -- each symbol just says ``0'' or ``1''). We gave the static
+system a fairer shot by adding an $M$-ary phase-shift-keying
+baseline: instead of only two possible symbol values, the signal can
+be sent at one of $M$ different phases, like a clock hand that can
+point to any of $M$ evenly-spaced marks around its face instead of
+just ``up'' or ``down.'' More marks means more bits per tick of the
+clock ($\log_2 M$ bits per symbol instead of 1), but the marks get
+closer together as $M$ grows, so distinguishing them reliably costs
+more energy per symbol -- the standard textbook minimum-distance
+scaling for symbol energy against constellation size,
 $E_s(M) = E_s(2)/\sin^2(\pi/M)$, giving
 $\mathrm{bits}_{\mathrm{static}}(M, r_{\mathrm{mult}}) =
 \log_2(M)\cdot\min\!\big(B_{\mathrm{chu}}\tau_{\mathrm{amp}},\,
@@ -535,14 +549,20 @@ this project's motivating use case.
 
 \subsection{V4: the gain survives a realistic, non-instantaneous switch}
 
-\textbf{Setup.} V1 and V2 both assumed an ideal, instantaneous
-switch. We modeled a finite-risetime switch using a raised-cosine
-taper and swept the risetime as a fraction of the gate duration
-itself (from 0, ideal, up to 1.0, where the taper spans the entire
-gate and there is no sharp cutoff at all), at five gate durations
-spanning V1's reliable region, for one representative electrical
-size ($ka = 0.2$; V1--V3 already showed this class of result is
-$ka$-independent once normalized, so no further sweep was repeated).
+\textbf{Setup.} V1 and V2 both assumed an ideal switch -- one that
+snaps shut instantly, like an idealized light switch with no in-
+between state. Real switches are not that fast: they close more like
+a dimmer, fading the connection shut over some finite time rather
+than cutting it in an instant. We modeled that finite-risetime switch
+using a raised-cosine taper -- a smooth fade-out shape, the electrical
+equivalent of a stage light dimming down rather than being switched
+off -- and swept the risetime as a fraction of the gate duration
+itself (from 0, an instant cutoff, up to 1.0, where the fade spans
+the entire gate and there is no sharp cutoff left at all), at five
+gate durations spanning V1's reliable region, for one representative
+electrical size ($ka = 0.2$; V1--V3 already showed this class of
+result is $ka$-independent once normalized, so no further sweep was
+repeated).
 
 \textbf{Result.} Table~\ref{tab:v4} reports occupied bandwidth
 relative to the ideal-switch case, at the same gate duration.
@@ -581,10 +601,15 @@ captures most of the effect.
 \subsection{V5: recycling wasted energy helps, and never hurts}
 
 \textbf{Setup.} V2 assumed every shot's undischarged energy --
-$1-\eta(\texttt{gate})$ of what was stored -- is simply lost. We
-modeled a recovery circuit of efficiency $\rho$ that captures that
-fraction and returns it to the energy reservoir for the \emph{next}
-shot, so the fresh energy that must be supplied per shot becomes
+$1-\eta(\texttt{gate})$ of what was stored -- is simply thrown away,
+like a hybrid car that burns off its brake energy as heat instead of
+capturing it. Real hybrid and electric cars instead use regenerative
+braking: a circuit that captures some of that otherwise-wasted energy
+and puts it back in the battery for next time. We modeled the
+antenna's equivalent of that circuit -- a recovery circuit of
+efficiency $\rho$ that captures the undischarged fraction and returns
+it to the energy reservoir for the \emph{next} shot, so the fresh
+energy that must be supplied per shot becomes
 $E_{\mathrm{store}}\big(1-\rho(1-\eta(\texttt{gate}))\big)$ instead
 of the full $E_{\mathrm{store}}$. This generalizes V2's repetition-
 period formula exactly: $\rho=0$ reproduces V2, and
@@ -635,8 +660,16 @@ recovery path exists.
 
 \textbf{Setup.} V5's bits-per-second optimization is
 $ka$-independent, but the \emph{absolute} gate duration it
-recommends is not: the number of RF cycles contained within a gate
-equals $\texttt{gate\_mult}\cdot Q_{\mathrm{chu}}(ka)/\pi$, which
+recommends is not. Going back to the swing analogy: V5 says ``cut the
+swing off after this many pushes,'' and that recommendation makes
+sense as a count of pushes regardless of the swing's size -- but for
+a very small, fast-swinging antenna, ``this many pushes'' might
+translate into a cutoff shorter than the time of even a single push.
+A switch cannot act faster than it can act, so a gate shorter than
+one RF cycle (one full back-and-forth of the radio wave itself) asks
+for a harder, qualitatively different kind of switch than a gate
+spanning several cycles. The number of RF cycles contained within a
+gate equals $\texttt{gate\_mult}\cdot Q_{\mathrm{chu}}(ka)/\pi$, which
 falls as $ka$ grows and $Q$ shrinks. We computed the RF-cycle count
 at V5's recovery-optimal gate across V1's five electrical sizes, at
 three representative power budgets and four recovery efficiencies.
@@ -683,10 +716,14 @@ actually realize the largest gains.
 
 \textbf{Setup.} The identity behind Eq.~\ref{eq:universal} -- that
 $B_{\mathrm{chu}}(ka)\cdot\tau_{\mathrm{amp}}(ka)$ is independent of
-$ka$ -- had only ever been derived on paper, and had never been
-checked against the actual implementations in
-\texttt{chu\_limit.py} and \texttt{gated\_resonator.py}, which were
-written and tested separately from each other. We computed
+$ka$ -- had only ever been checked with pencil and paper. The two
+pieces of code it depends on, \texttt{chu\_limit.py} and
+\texttt{gated\_resonator.py}, were written and tested separately from
+each other, so nothing had actually confirmed the two modules agree
+with the algebra, or with each other, once turned into running code.
+This is a basic ``trust but verify'' step: just because a derivation
+looks right on paper does not guarantee the program that is supposed
+to implement it does the same arithmetic. We computed
 $\mathrm{FBW}_{\mathrm{chu}}(ka)\cdot f_0 \cdot
 \tau_{\mathrm{amp}}(f_0, Q_{\mathrm{chu}}(ka))$ directly across ten
 $ka$ values spanning a $200\times$ range, from 0.01 to 2.0 --
@@ -710,11 +747,17 @@ this check is now kept as a permanent regression test.
 
 \subsection{V8: the bandwidth-gain shape is not an artifact of the 90\%-power threshold}
 
-\textbf{Setup.} V1--V4 all used a 90\%-power occupied-bandwidth
-metric. We reran V1's core gate-duration sweep ($ka=0.2$) at 50\%,
-90\%, and 99\% power thresholds, comparing each gated case against
-that \emph{same threshold}'s own natural, ungated baseline, per the
-M1 same-footing convention.
+\textbf{Setup.} ``Occupied bandwidth'' is not one single, obvious
+number -- it depends on how much of the signal's total energy you
+insist be inside the counted band. V1--V4 all drew that line at 90\%
+of the energy (think of it as asking ``how wide does the band need to
+be to catch 90\% of the sound,'' rather than every last faint echo).
+A different choice of that threshold could, in principle, change the
+shape of the whole result, so we reran V1's core gate-duration sweep
+($ka=0.2$) at three different thresholds -- 50\%, 90\%, and 99\% of
+the energy -- comparing each gated case against that \emph{same
+threshold}'s own natural, ungated baseline, per the M1 same-footing
+convention.
 
 \textbf{Result.} Table~\ref{tab:v8} shows the bandwidth ratio to each
 threshold's own natural baseline.
@@ -752,12 +795,16 @@ not an artifact driving the qualitative result.
 
 \subsection{V9: a more realistic, lossy recovery circuit still never falls below the no-recovery baseline}
 
-\textbf{Setup.} V5 treated the recovery efficiency $\rho$ as free and
-independent of gate duration. We modeled a more realistic recovery
-circuit with a nominal efficiency and a \emph{fixed} loss (as a
-fraction of per-shot stored energy, independent of gate duration -- a
-plausible stand-in for real switching and rectifier losses), giving
-an effective, gate-dependent efficiency
+\textbf{Setup.} V5's regenerative-braking circuit was idealized: its
+recovery efficiency $\rho$ was treated as a free number, the same no
+matter how long or short the gate was. A real recovery circuit is not
+that clean -- like a real car's regenerative brake, it has its own
+fixed internal losses (friction, heat, switching losses in the
+rectifier) that do not scale down just because less energy came back
+to recover. We modeled a more realistic recovery circuit with a
+nominal efficiency and a \emph{fixed} loss (as a fraction of per-shot
+stored energy, independent of gate duration), giving an effective,
+gate-dependent efficiency
 \begin{equation}
 \rho_{\mathrm{eff}}(\texttt{gate}) =
 \max\!\Big(0,\; \rho_{\mathrm{nominal}} -
