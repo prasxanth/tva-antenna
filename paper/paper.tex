@@ -99,9 +99,10 @@ proof says nothing at all about an antenna whose behavior changes
 
 \subsection{The idea we tested: an antenna that is not static}
 
-Carl E. Baum, a physicist who spent much of his career studying how
-electromagnetic energy radiates and decays from resonant structures,
-left research notes sketching a genuinely different mode of
+Carl E. Baum -- the author's PhD advisor, and a physicist who spent
+much of his career studying how electromagnetic energy radiates and
+decays from resonant structures -- left research notes sketching a
+genuinely different mode of
 operation for a small resonant antenna: rather than driving it
 continuously, store energy in it slowly (building up a strong,
 high-quality resonance, much like gently pushing the swing higher
@@ -371,13 +372,30 @@ later finding that involves an optimization.
 \label{sec:results}
 % ============================================================
 
-Each finding below (V1 through V9) was run as an independent check,
-several of them designed specifically to try to overturn an earlier
-one. None reversed an earlier finding; several narrowed or bounded
-one. All nine are reported, including every caveat found along the
-way.
+Every one of the nine checks below attacks one single claim -- that
+gating a Chu-bound resonator turns bandwidth into real bits per
+second -- from a different angle, several of them designed
+specifically to try to overturn an earlier result rather than confirm
+it. None reversed an earlier finding; several narrowed or bounded
+one. This section is organized by that argument, not by the order in
+which the checks happened to be run: Section~\ref{sec:core}
+establishes the core effect; Section~\ref{sec:bits} asks whether it
+survives translation into bits per second against a smarter
+opponent; Section~\ref{sec:hardware} asks whether it survives a less
+idealized switch; Section~\ref{sec:trust} asks whether the
+measurement pipeline behind all of the above can itself be trusted;
+and Section~\ref{sec:recovery} asks whether the energy a short gate
+wastes can be recovered, and where that recovery runs out. Each check
+keeps the V1--V9 label from its own experiment script and the
+project's regression-test suite, so the numbering below is not
+sequential by section -- a deliberate choice that keeps every number
+in this paper traceable to one specific, unrenamed file in the
+project repository.
 
-\subsection{V1: gating genuinely widens the radiated bandwidth, on a clean efficiency tradeoff}
+\subsection{The core effect}
+\label{sec:core}
+
+\subsubsection{V1: gating genuinely widens the radiated bandwidth, on a clean efficiency tradeoff}
 \label{sec:v1}
 
 \textbf{Setup.} A series-RLC resonator set to $Q = Q_{\mathrm{chu}}(ka)$ --
@@ -461,7 +479,16 @@ effect. The reliable part of this result is the near-free-to-moderate
 region, where the gate duration is at least one RF cycle for every
 $ka$ tested here.
 
-\subsection{V2: the bandwidth gain becomes a real $3$--$12\times$ information-rate gain}
+
+\subsection{From bandwidth to bits}
+\label{sec:bits}
+
+V1 established a bandwidth gain; the next two checks ask whether
+that gain is actually worth anything, first against a deliberately
+weak baseline (V2), then against a fairer one chosen specifically to
+try to erase the advantage (V3).
+
+\subsubsection{V2: the bandwidth gain becomes a real $3$--$12\times$ information-rate gain}
 \label{sec:v2}
 
 \textbf{Setup.} Does V1's bandwidth gain actually let an antenna send
@@ -565,7 +592,7 @@ communication theory, not a new physical effect; this result is a
 project-specific quantification of that advantage within the gated-
 resonator framework, not a claim to new physics.
 
-\subsection{V3: the gain survives a fairer static baseline}
+\subsubsection{V3: the gain survives a fairer static baseline}
 
 \textbf{Setup.} V2's static baseline was deliberately weak (binary
 only -- each symbol just says ``0'' or ``1''). We gave the static
@@ -631,7 +658,15 @@ theory falling directly out of the model -- so V2's original numbers
 were already the fair comparison in the regime that matters most for
 this project's motivating use case.
 
-\subsection{V4: the gain survives a realistic, non-instantaneous switch}
+
+\subsection{From an ideal switch to a real one}
+\label{sec:hardware}
+
+V1--V3 all assumed a switch that closes instantly. The next check asks
+whether that idealization is doing any of the load-bearing work
+behind the result so far.
+
+\subsubsection{V4: the gain survives a realistic, non-instantaneous switch}
 
 \textbf{Setup.} V1 and V2 both assumed an ideal switch -- one that
 snaps shut instantly, like an idealized light switch with no in-
@@ -693,7 +728,133 @@ does not depend on access to an implausibly fast or ideal switch --
 a reasonably fast one, relative to the intended burst duration,
 captures most of the effect.
 
-\subsection{V5: recycling wasted energy helps, and never hurts}
+
+\subsection{Is the measurement itself trustworthy?}
+\label{sec:trust}
+
+With the core effect (V1), its translation into bits (V2, V3), and
+its robustness to a realistic switch (V4) all established, the next
+two checks turn skepticism on the measurement pipeline itself, rather
+than on the physics: V7 checks the code against the algebra it is
+supposed to implement; V8 checks whether the 90\%-power threshold used
+throughout V1--V4 was quietly doing the work.
+
+\subsubsection{V7: the key analytical identity, checked directly against the code}
+
+\textbf{Setup.} The identity behind Eq.~\ref{eq:universal} -- that
+$B_{\mathrm{chu}}(ka)\cdot\tau_{\mathrm{amp}}(ka)$ is independent of
+$ka$ -- had only ever been checked with pencil and paper. The two
+pieces of code it depends on, \texttt{chu\_limit.py} and
+\texttt{gated\_resonator.py}, were written and tested separately from
+each other, so nothing had actually confirmed the two modules agree
+with the algebra, or with each other, once turned into running code.
+This is a basic ``trust but verify'' step: just because a derivation
+looks right on paper does not guarantee the program that is supposed
+to implement it does the same arithmetic. We computed
+$\mathrm{FBW}_{\mathrm{chu}}(ka)\cdot f_0 \cdot
+\tau_{\mathrm{amp}}(f_0, Q_{\mathrm{chu}}(ka))$ directly across ten
+$ka$ values spanning a $200\times$ range, from 0.01 to 2.0 --
+deliberately including $ka=2.0$, well outside Chu's intended
+electrically-small regime, since the identity is purely algebraic
+and should not depend on the physical regime.
+
+\textbf{Result.} Every one of the ten $ka$ values gave
+$B_{\mathrm{chu}}\cdot\tau_{\mathrm{amp}} = 0.22507908\ldots$,
+identical to the last printed digit; the relative spread across the
+full $200\times$ range was $3.70\times 10^{-16}$, i.e.\ machine
+epsilon for 64-bit floating point.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/v7_identity_check.pdf}
+\caption{V7: the identity, evaluated directly from the running code
+across a denser, $200\times$ sweep of $ka$ than the ten spot-checked
+values. (a) $B_{\mathrm{chu}}(ka)\cdot\tau_{\mathrm{amp}}(ka)$ is
+visually indistinguishable from a flat line. (b) The relative
+deviation from the mean sits at the level of 64-bit machine epsilon
+with no trend against $ka$, confirming the flatness in (a) is exact
+rather than approximate.}
+\label{fig:v7}
+\end{figure}
+
+\textbf{Conclusion.} Confirmed exactly as the paper derivation
+predicted, now against the real implementation rather than algebra
+alone. This closes a real, if low-probability, gap -- the two
+modules could in principle have drifted out of consistency with each
+other without any existing test catching it, since neither module's
+own tests cross-check the other. No implementation bug was found;
+this check is now kept as a permanent regression test.
+
+\subsubsection{V8: the bandwidth-gain shape is not an artifact of the 90\%-power threshold}
+
+\textbf{Setup.} ``Occupied bandwidth'' is not one single, obvious
+number -- it depends on how much of the signal's total energy you
+insist be inside the counted band. V1--V4 all drew that line at 90\%
+of the energy (think of it as asking ``how wide does the band need to
+be to catch 90\% of the sound,'' rather than every last faint echo).
+A different choice of that threshold could, in principle, change the
+shape of the whole result, so we reran V1's core gate-duration sweep
+($ka=0.2$) at three different thresholds -- 50\%, 90\%, and 99\% of
+the energy -- comparing each gated case against that \emph{same
+threshold}'s own natural, ungated baseline, per the M1 same-footing
+convention.
+
+\textbf{Result.} Table~\ref{tab:v8} shows the bandwidth ratio to each
+threshold's own natural baseline.
+
+\begin{table}[h]
+\centering
+\caption{V8: bandwidth ratio to that threshold's own natural baseline, across three power thresholds.}
+\label{tab:v8}
+\begin{tabular}{lccc}
+\toprule
+$\texttt{gate}/\tau_{\mathrm{amp}}$ & ratio @ 50\% power & ratio @ 90\% power & ratio @ 99\% power \\
+\midrule
+2.0  & $1.29\times$   & $1.04\times$   & $1.04\times$ \\
+1.0  & $2.14\times$   & $1.35\times$   & $1.32\times$ \\
+0.5  & $3.85\times$   & $2.33\times$   & $2.10\times$ \\
+0.1  & $18.96\times$  & $8.22\times$   & $10.95\times$ \\
+0.01 & $221.97\times$ & $159.12\times$ & $137.82\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/v8_threshold_sensitivity.pdf}
+\caption{V8: bandwidth ratio to each threshold's own natural baseline,
+across the full gate-duration sweep at three power thresholds. All
+three curves grow monotonically and have the same qualitative shape;
+the 50\% curve runs consistently above 90\%/99\%, as expected for a
+narrower reference band.}
+\label{fig:v8}
+\end{figure}
+
+\textbf{Conclusion.} The qualitative shape -- bandwidth ratio growing
+monotonically and substantially as the gate shortens -- holds at
+every threshold tested. The 50\% (``core'') bandwidth is consistently
+\emph{more} sensitive than 90\%/99\% at a given gate duration, which
+makes physical sense: a narrower reference band is proportionally
+more disturbed by the same absolute spectral broadening than a wider
+one. One caveat: the 90\%-vs-99\% ordering is not monotonic
+across the whole gate range (99\% gives a larger ratio than 90\% at
+$\texttt{gate}=0.1\,\tau_{\mathrm{amp}}$ but a smaller one at
+$\texttt{gate}=0.01\,\tau_{\mathrm{amp}}$), a real but minor effect
+from how sidelobe energy redistributes at very short gates, not to
+be over-interpreted. The 90\% threshold used throughout V1--V4 was
+not an artifact driving the qualitative result.
+
+
+\subsection{Recovering the wasted energy -- and where that breaks}
+\label{sec:recovery}
+
+Every check so far accepted V1's efficiency cost (Eq.~\ref{eq:eta}) as
+a fixed price. The last three checks ask whether that price can be
+paid down by recovering the energy a short gate leaves unradiated,
+and how far that idea can be pushed before it runs into a harder
+physical limit.
+
+\subsubsection{V5: recycling wasted energy helps, and never hurts}
 
 \textbf{Setup.} V2 assumed every shot's undischarged energy --
 $1-\eta(\texttt{gate})$ of what was stored -- is simply thrown away,
@@ -762,7 +923,7 @@ toward shorter gates -- the near-free, high-efficiency gate choices
 that were optimal without recovery stop being optimal once a
 recovery path exists.
 
-\subsection{V6: the largest recovery gains are realizable only for small, high-$Q$ structures}
+\subsubsection{V6: the largest recovery gains are realizable only for small, high-$Q$ structures}
 
 \textbf{Setup.} V5's bits-per-second optimization is
 $ka$-independent, but the \emph{absolute} gate duration it
@@ -829,112 +990,7 @@ The underlying $ka$-independent bits-per-second mathematics in V5
 remains correct; this bounds \emph{which physical structures} can
 actually realize the largest gains.
 
-\subsection{V7: the key analytical identity, checked directly against the code}
-
-\textbf{Setup.} The identity behind Eq.~\ref{eq:universal} -- that
-$B_{\mathrm{chu}}(ka)\cdot\tau_{\mathrm{amp}}(ka)$ is independent of
-$ka$ -- had only ever been checked with pencil and paper. The two
-pieces of code it depends on, \texttt{chu\_limit.py} and
-\texttt{gated\_resonator.py}, were written and tested separately from
-each other, so nothing had actually confirmed the two modules agree
-with the algebra, or with each other, once turned into running code.
-This is a basic ``trust but verify'' step: just because a derivation
-looks right on paper does not guarantee the program that is supposed
-to implement it does the same arithmetic. We computed
-$\mathrm{FBW}_{\mathrm{chu}}(ka)\cdot f_0 \cdot
-\tau_{\mathrm{amp}}(f_0, Q_{\mathrm{chu}}(ka))$ directly across ten
-$ka$ values spanning a $200\times$ range, from 0.01 to 2.0 --
-deliberately including $ka=2.0$, well outside Chu's intended
-electrically-small regime, since the identity is purely algebraic
-and should not depend on the physical regime.
-
-\textbf{Result.} Every one of the ten $ka$ values gave
-$B_{\mathrm{chu}}\cdot\tau_{\mathrm{amp}} = 0.22507908\ldots$,
-identical to the last printed digit; the relative spread across the
-full $200\times$ range was $3.70\times 10^{-16}$, i.e.\ machine
-epsilon for 64-bit floating point.
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=\textwidth]{figures/v7_identity_check.pdf}
-\caption{V7: the identity, evaluated directly from the running code
-across a denser, $200\times$ sweep of $ka$ than the ten spot-checked
-values. (a) $B_{\mathrm{chu}}(ka)\cdot\tau_{\mathrm{amp}}(ka)$ is
-visually indistinguishable from a flat line. (b) The relative
-deviation from the mean sits at the level of 64-bit machine epsilon
-with no trend against $ka$, confirming the flatness in (a) is exact
-rather than approximate.}
-\label{fig:v7}
-\end{figure}
-
-\textbf{Conclusion.} Confirmed exactly as the paper derivation
-predicted, now against the real implementation rather than algebra
-alone. This closes a real, if low-probability, gap -- the two
-modules could in principle have drifted out of consistency with each
-other without any existing test catching it, since neither module's
-own tests cross-check the other. No implementation bug was found;
-this check is now kept as a permanent regression test.
-
-\subsection{V8: the bandwidth-gain shape is not an artifact of the 90\%-power threshold}
-
-\textbf{Setup.} ``Occupied bandwidth'' is not one single, obvious
-number -- it depends on how much of the signal's total energy you
-insist be inside the counted band. V1--V4 all drew that line at 90\%
-of the energy (think of it as asking ``how wide does the band need to
-be to catch 90\% of the sound,'' rather than every last faint echo).
-A different choice of that threshold could, in principle, change the
-shape of the whole result, so we reran V1's core gate-duration sweep
-($ka=0.2$) at three different thresholds -- 50\%, 90\%, and 99\% of
-the energy -- comparing each gated case against that \emph{same
-threshold}'s own natural, ungated baseline, per the M1 same-footing
-convention.
-
-\textbf{Result.} Table~\ref{tab:v8} shows the bandwidth ratio to each
-threshold's own natural baseline.
-
-\begin{table}[h]
-\centering
-\caption{V8: bandwidth ratio to that threshold's own natural baseline, across three power thresholds.}
-\label{tab:v8}
-\begin{tabular}{lccc}
-\toprule
-$\texttt{gate}/\tau_{\mathrm{amp}}$ & ratio @ 50\% power & ratio @ 90\% power & ratio @ 99\% power \\
-\midrule
-2.0  & $1.29\times$   & $1.04\times$   & $1.04\times$ \\
-1.0  & $2.14\times$   & $1.35\times$   & $1.32\times$ \\
-0.5  & $3.85\times$   & $2.33\times$   & $2.10\times$ \\
-0.1  & $18.96\times$  & $8.22\times$   & $10.95\times$ \\
-0.01 & $221.97\times$ & $159.12\times$ & $137.82\times$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.62\textwidth]{figures/v8_threshold_sensitivity.pdf}
-\caption{V8: bandwidth ratio to each threshold's own natural baseline,
-across the full gate-duration sweep at three power thresholds. All
-three curves grow monotonically and have the same qualitative shape;
-the 50\% curve runs consistently above 90\%/99\%, as expected for a
-narrower reference band.}
-\label{fig:v8}
-\end{figure}
-
-\textbf{Conclusion.} The qualitative shape -- bandwidth ratio growing
-monotonically and substantially as the gate shortens -- holds at
-every threshold tested. The 50\% (``core'') bandwidth is consistently
-\emph{more} sensitive than 90\%/99\% at a given gate duration, which
-makes physical sense: a narrower reference band is proportionally
-more disturbed by the same absolute spectral broadening than a wider
-one. One caveat: the 90\%-vs-99\% ordering is not monotonic
-across the whole gate range (99\% gives a larger ratio than 90\% at
-$\texttt{gate}=0.1\,\tau_{\mathrm{amp}}$ but a smaller one at
-$\texttt{gate}=0.01\,\tau_{\mathrm{amp}}$), a real but minor effect
-from how sidelobe energy redistributes at very short gates, not to
-be over-interpreted. The 90\% threshold used throughout V1--V4 was
-not an artifact driving the qualitative result.
-
-\subsection{V9: a more realistic, lossy recovery circuit still never falls below the no-recovery baseline}
+\subsubsection{V9: a more realistic, lossy recovery circuit still never falls below the no-recovery baseline}
 
 \textbf{Setup.} V5's regenerative-braking circuit was idealized: its
 recovery efficiency $\rho$ was treated as a free number, the same no
@@ -1034,6 +1090,45 @@ and that we have bounded rather than ignored at every step (V1's
 sub-cycle caveat, V6's feasibility bound, V9's realistic-loss
 degradation).
 
+\subsection{Who would actually want this}
+\label{sec:applications}
+
+The motivating examples from Section~1 -- hearing aids, implanted
+medical devices, small wireless sensors -- share a trait the gating
+mechanism is specifically built to exploit: they transmit in short,
+infrequent bursts and are otherwise electrically idle, which is
+exactly the ``charge slowly, release suddenly'' rhythm modeled
+throughout this paper. A few concrete fits:
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Implanted and wearable medical telemetry} (pacemakers,
+glucose monitors, hearing aids) -- a strict energy budget, a
+physically tiny antenna forced to a small $ka$, and a natural duty
+cycle (one packet every few seconds or minutes) that leaves ample
+idle time to slowly recharge the resonator between bursts.
+\item \textbf{Energy-harvesting environmental and structural sensors}
+-- a solar cell, piezoelectric harvester, or thermal gradient already
+charges a reservoir slowly and continuously; this mechanism is a
+natural match for a device that already stores energy for a while
+before each report, rather than an added complication.
+\item \textbf{Low-duty-cycle beacons and asset tags} -- devices that
+transmit a short identifying burst occasionally and are otherwise
+silent, where V2's burst-position keying (sending information by
+\emph{when} a burst fires, not only what it contains) is a
+particularly natural fit on top of a duty cycle the device needs
+anyway.
+\end{itemize}
+
+Conversely, this mechanism offers nothing to a \textbf{continuous,
+high-duty-cycle link}: a device transmitting nearly constantly has no
+idle time in which to let the resonator recharge, so there is no
+``slow charge'' phase to exploit, and the ordinary Chu/McLean static
+limit remains the governing constraint there exactly as it did in
+1948. V5--V9's energy-recovery results narrow this further -- the
+benefit quantified in this paper is a burst-mode benefit
+specifically, not a general improvement to antenna efficiency or
+bandwidth at large.
+
 \subsection{Scope and what real validation would require}
 
 This paper reports results from a from-scratch software simulation
@@ -1060,6 +1155,10 @@ settle on its own, and we make no claim that it does.
 \section*{Acknowledgments}
 % ============================================================
 
+The author thanks Carl E. Baum, his PhD advisor, whose research
+notes (Reference~\ref{ref:baum}) are the origin of the question this
+paper investigates, decades after they were written.
+
 Claude (Anthropic) was used throughout this project as a coding and
 research assistant: implementing the simulation code, running the
 nine experiments described above, and drafting text including this
@@ -1080,13 +1179,21 @@ Antennas,'' \emph{Journal of Applied Physics}, vol.\ 19, pp.\
 the radiation Q of electrically small antennas,'' \emph{IEEE
 Transactions on Antennas and Propagation}, vol.\ 44, no.\ 5, pp.\
 672--676, 1996.
-\item C.\ E.\ Baum, unpublished research notes on switched-oscillator
-and time-varying radiating structures, summarized in this project's
-accompanying brainstorm document
-(\texttt{../Baum\_Notes\_Breakthrough\_Opportunities.md}, Section~3).
-No formal publication of this specific switched-energy idea is cited
-here; the notes are the originating source of the research question
-this paper investigates, not a claim of prior quantitative results.
+\item\label{ref:baum} C.\ E.\ Baum, \emph{Sensor and Simulation
+Notes} (SSN 470, 497, 500, 502, 523, 531) and \emph{Circuit and
+Electromagnetic System Design Notes} (CESDN 45, 54--56, 59), SUMMA
+Foundation Note Series, Department of Electrical and Computer
+Engineering, University of New Mexico. Published and approved for
+public release, distribution unlimited. Available at
+\url{https://summa.unm.edu/notes/Sensor.html} and
+\url{https://summa.unm.edu/notes/CESDN.html}. These notes -- on
+compact mesoband radiators, source-reactance-tuned resonance, and
+switched-oscillator systems where energy exchanges between stored
+and radiated form rather than being dissipated -- are the published
+originating source of the time-varying, switched-energy research
+question this paper investigates; no specific prior claim that this
+mechanism beats the Chu limit is attributed to them, and no formal
+publication of that specific claim is cited here.
 \end{enumerate}
 
 \end{document}
