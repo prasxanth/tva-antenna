@@ -90,3 +90,15 @@ fall back to not using recovery once it stops being worthwhile.
 Closes out the V5/V6 follow-up thread with a complete, consistent
 picture: recovery survives both realism checks (sub-cycle
 feasibility, circuit losses) without reversing.
+
+## 2026-12-27 -- Paper: added figures for every table, concept, and the V1-V9 flow
+Added `paper/figures/make_figures.py`, which regenerates every plot
+directly from the project's own simulation code (chu_limit.py,
+gated_resonator.py, and each experiment module) -- no numbers are
+hand-copied from the paper's tables. Added a figure alongside every
+table (V1-V9), two background figures (the static Chu/McLean curves;
+the gating mechanism and its efficiency cost), and a full-page flow
+diagram tracing the research process from the two foundational
+modules through the two rejected approaches (M1, M2) to all nine
+findings and the discussion. No numerical results changed; this is
+presentation only.

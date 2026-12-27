@@ -184,7 +184,21 @@ ordinary matched-resonator relation
 Throughout this paper we use $s = 2$, a common engineering default.
 Equations \ref{eq:qchu}--\ref{eq:fbwchu} are the static baseline that
 every result in this paper is measured against -- the ``parked car''
-in the earlier analogy.
+in the earlier analogy. Figure~\ref{fig:bg-chu} plots both quantities
+against $ka$, with the five electrical sizes used throughout
+Section~\ref{sec:results} marked.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/bg_chu_limit.pdf}
+\caption{The static Chu/McLean baseline. (a) The minimum achievable
+radiation $Q$ grows without bound as an antenna becomes electrically
+smaller. (b) The corresponding maximum fractional bandwidth shrinks
+correspondingly. Markers show the five electrical sizes
+($ka \in \{0.05, 0.1, 0.2, 0.3, 0.5\}$) used throughout
+Section~\ref{sec:results}.}
+\label{fig:bg-chu}
+\end{figure}
 
 \subsection{The gating mechanism}
 
@@ -233,7 +247,23 @@ every claimed bandwidth or information-rate gain is reported together
 with what Eq.~\ref{eq:eta} says it costs in wasted energy, because
 (as Section~\ref{sec:methodology} describes) an early version of this
 project's own analysis very nearly reported a headline number that
-ignored exactly this cost.
+ignored exactly this cost. Figure~\ref{fig:bg-gating} illustrates the
+mechanism directly: panel (a) shows a (deliberately illustrative, not
+tied to a specific $ka$) decaying burst cut short by a gate, with the
+energy that goes unradiated shaded; panel (b) plots Eq.~\ref{eq:eta}
+itself, the efficiency cost every later result is measured against.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/bg_gating_mechanism.pdf}
+\caption{The gating mechanism. (a) A resonator's natural decay
+(dashed) is truncated by a fast switch (solid); the shaded region is
+stored energy that the gate prevents from ever being radiated. (b)
+The radiated-energy fraction $\eta(\mathtt{gate})$ of Eq.~\ref{eq:eta}
+as a function of gate duration -- the efficiency cost priced into
+every later result.}
+\label{fig:bg-gating}
+\end{figure}
 
 % ============================================================
 \section{Methods}
@@ -267,6 +297,23 @@ This is deliberately a reduced-order, circuit-level model, not an
 electromagnetic field simulation and not a physical prototype. That
 scope limitation, and what it does and does not let us claim, is
 discussed explicitly in Section~\ref{sec:discussion}.
+
+Figure~\ref{fig:flow} maps the full research process end to end: the
+two foundational modules, the two rejected approaches (M1, M2) caught
+along the way, and how each of the nine findings (V1--V9) either
+extends or stress-tests an earlier one.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/flow_v1_v9.pdf}
+\caption{The research process, end to end. Green boxes are findings
+that confirmed or extended the mechanism; amber boxes are findings
+that bounded it (identified a real limit without reversing it); red
+boxes are the two approaches this project tried, caught as flawed,
+and explicitly rejected (Section~\ref{sec:methodology}) before being
+replaced by the fix shown.}
+\label{fig:flow}
+\end{figure}
 
 % ============================================================
 \section{Two methodology lessons, caught before trusting any result}
@@ -375,6 +422,19 @@ $\texttt{gate}/\tau_{\mathrm{amp}}$ & bandwidth ratio (all 5 $ka$) & energy radi
 \end{tabular}
 \end{table}
 
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/v1_bandwidth_tradeoff.pdf}
+\caption{V1: the bandwidth/efficiency tradeoff, all five electrical
+sizes. (a) Occupied-bandwidth ratio vs.\ gate duration; the five $ka$
+curves nearly overlap, confirming the tradeoff is essentially a
+single curve once normalized by $\tau_{\mathrm{amp}}$. Dashed segments
+mark the sub-cycle (gate $<1$ RF cycle) caveat region flagged in the
+text. (b) The shared efficiency cost of Eq.~\ref{eq:eta}, with the
+near-free region (86--98\% efficiency) shaded.}
+\label{fig:v1}
+\end{figure}
+
 \textbf{Conclusion.} Gating a Chu-bound resonator's energy release
 measurably widens its radiated bandwidth beyond what the same
 structure radiates naturally, on a clean, monotonic,
@@ -469,6 +529,19 @@ $r_{\mathrm{mult}}$ & bits (static) & bits (switched, optimal) & ratio & efficie
 \end{tabular}
 \end{table}
 
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/v2_information_rate.pdf}
+\caption{V2: information rate, matched consumed power. (a) Bits/sec
+for static CW (binary) and for burst-position keying at its optimal
+gate duration, vs.\ the power-budget parameter $r_{\mathrm{mult}}$. (b)
+The resulting rate advantage, colored by the radiated-energy
+efficiency at the optimal gate -- the advantage dips before growing
+again as the link becomes more power-constrained, exactly matching
+Table~\ref{tab:v2}'s non-monotonic ratio column.}
+\label{fig:v2}
+\end{figure}
+
 \textbf{Conclusion.} Under the cost-inclusive comparison,
 burst-position keying on a gated resonator beats plain binary
 continuous-wave modulation of the same structure by $3$--$12\times$
@@ -533,6 +606,17 @@ $r_{\mathrm{mult}}$ & best $M$ & bits/sec ($M$-ary) & bits/sec (burst-position) 
 \end{tabular}
 \end{table}
 
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/v3_mary_baseline.pdf}
+\caption{V3: optimal $M$-ary static baseline vs.\ burst-position
+keying. Burst-position keying (blue) stays above the best static
+scheme (orange) at every power budget; the vertical line marks where
+binary becomes the optimal static choice ($r_{\mathrm{mult}}\geq 10$),
+matching Table~\ref{tab:v3}.}
+\label{fig:v3}
+\end{figure}
+
 \textbf{Conclusion.} The fairer baseline only matters in the
 bandwidth-adjacent regime ($r_{\mathrm{mult}}\lesssim 3$), where a
 modestly higher-order scheme ($M=4$) genuinely helps the static
@@ -584,6 +668,17 @@ edge/gate & gate=$2\tau$ & gate=$1\tau$ & gate=$0.5\tau$ & gate=$0.2\tau$ & gate
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/v4_switch_risetime.pdf}
+\caption{V4: occupied bandwidth relative to the ideal-switch case, as
+a heatmap over gate duration and switch risetime. Values near 1.0
+(white) mean the realistic switch matches the ideal case; the gain
+never collapses back toward the static value even at the slowest
+risetimes tested (bottom-right, where the fade spans the whole gate).}
+\label{fig:v4}
+\end{figure}
 
 \textbf{Conclusion.} V1's core finding is robust to realistic switch
 imperfection: for risetimes up to about half the gate duration,
@@ -637,6 +732,17 @@ $r_{\mathrm{mult}}$ & $\rho=0$ (V2) & $\rho=0.5$ & $\rho=0.9$ & $\rho=0.99$ \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/v5_energy_recovery.pdf}
+\caption{V5: bits/sec ratio relative to V2's no-recovery optimum,
+across recovery efficiencies $\rho$. Every curve lies at or above
+$1.0\times$ for every power budget tested -- recovery never hurts --
+and the benefit is largest at low $r_{\mathrm{mult}}$ (a less
+power-starved link), matching Table~\ref{tab:v5}.}
+\label{fig:v5}
+\end{figure}
 
 At $r_{\mathrm{mult}}=1$, the recovery-optimal gate duration at
 $\rho=0.99$ is $0.013\,\tau_{\mathrm{amp}}$, versus
@@ -694,6 +800,17 @@ $\rho$ & $ka=0.05$ & $ka=0.2$ & $ka=0.3$ & $ka=0.5$ \\
 \end{tabular}
 \end{table}
 
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/v6_feasibility_bound.pdf}
+\caption{V6: RF cycles within the recovery-optimal gate vs.\
+electrical size $ka$, for $r_{\mathrm{mult}}=1$. The shaded region
+below one RF cycle is the sub-cycle regime outside this project's
+switch model; higher recovery efficiency $\rho$ pushes the curve
+further into that region at smaller $ka$.}
+\label{fig:v6}
+\end{figure}
+
 \textbf{Conclusion.} The smallest electrical size tested ($ka=0.05$,
 the highest-$Q$ structure) stays comfortably multi-cycle -- tens to
 thousands of RF cycles -- across every condition tested, so V5's
@@ -737,6 +854,19 @@ identical to the last printed digit; the relative spread across the
 full $200\times$ range was $3.70\times 10^{-16}$, i.e.\ machine
 epsilon for 64-bit floating point.
 
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/v7_identity_check.pdf}
+\caption{V7: the identity, evaluated directly from the running code
+across a denser, $200\times$ sweep of $ka$ than the ten spot-checked
+values. (a) $B_{\mathrm{chu}}(ka)\cdot\tau_{\mathrm{amp}}(ka)$ is
+visually indistinguishable from a flat line. (b) The relative
+deviation from the mean sits at the level of 64-bit machine epsilon
+with no trend against $ka$, confirming the flatness in (a) is exact
+rather than approximate.}
+\label{fig:v7}
+\end{figure}
+
 \textbf{Conclusion.} Confirmed exactly as the paper derivation
 predicted, now against the real implementation rather than algebra
 alone. This closes a real, if low-probability, gap -- the two
@@ -778,6 +908,17 @@ $\texttt{gate}/\tau_{\mathrm{amp}}$ & ratio @ 50\% power & ratio @ 90\% power & 
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/v8_threshold_sensitivity.pdf}
+\caption{V8: bandwidth ratio to each threshold's own natural baseline,
+across the full gate-duration sweep at three power thresholds. All
+three curves grow monotonically and have the same qualitative shape;
+the 50\% curve runs consistently above 90\%/99\%, as expected for a
+narrower reference band.}
+\label{fig:v8}
+\end{figure}
 
 \textbf{Conclusion.} The qualitative shape -- bandwidth ratio growing
 monotonically and substantially as the gate shortens -- holds at
@@ -837,6 +978,17 @@ $\texttt{loss\_frac}$ & $r_{\mathrm{mult}}=1$ & $r_{\mathrm{mult}}=10$ & $r_{\ma
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/v9_realistic_recovery.pdf}
+\caption{V9: bits/sec relative to V5's idealized optimum as fixed
+recovery-circuit loss grows, for four power budgets. Every curve
+flattens once the optimizer gives up on recovery and falls back to
+V2's no-recovery gate choice -- the correct floor built into the
+model, never dropping further.}
+\label{fig:v9}
+\end{figure}
 
 The optimal gate duration shifts longer (less aggressive) as the
 fixed loss grows; at $r_{\mathrm{mult}}=100$/$1000$, a 20\% fixed
