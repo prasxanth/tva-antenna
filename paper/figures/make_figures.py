@@ -414,9 +414,13 @@ def fig_v4():
             grid[i, j] = occ_fbw / ideal_bw
 
     fig, ax = plt.subplots(figsize=(5.2, 3.0))
+    ax.grid(False)
     vmax = max(1.0 / grid.min(), grid.max())
+    vmin = 2 - vmax
+    cmap = plt.get_cmap("RdBu_r")
+    norm = plt.Normalize(vmin=vmin, vmax=vmax)
     dx = (edge_fracs[1] - edge_fracs[0]) / 2.0
-    im = ax.imshow(grid, aspect="auto", cmap="RdBu_r", vmin=2 - vmax, vmax=vmax,
+    im = ax.imshow(grid, aspect="auto", cmap=cmap, norm=norm, interpolation="nearest",
                     extent=[edge_fracs.min() - dx, edge_fracs.max() + dx, len(gate_mults) - 0.5, -0.5])
     ax.set_yticks(range(len(gate_mults)))
     ax.set_yticklabels([f"${g}\\,\\tau$" for g in gate_mults])
@@ -425,11 +429,15 @@ def fig_v4():
     ax.set_title("V4: bandwidth relative to the ideal (instant) switch,\nsame gate duration")
     cb = fig.colorbar(im, ax=ax, pad=0.02)
     cb.set_label("ratio to ideal-switch bandwidth")
+    cb.outline.set_visible(False)
     for i in range(len(gate_mults)):
         for j in range(len(edge_fracs)):
             if j % 2 == 0:
+                r, g, b, _ = cmap(norm(grid[i, j]))
+                luminance = 0.299 * r + 0.587 * g + 0.114 * b
+                txt_color = "#1a1a1a" if luminance > 0.55 else "#f5f5f5"
                 ax.text(edge_fracs[j], i, f"{grid[i,j]:.2f}", ha="center", va="center", fontsize=6.3,
-                        color="black" if 0.85 < grid[i, j] < 1.2 else "white")
+                        color=txt_color)
     fig.tight_layout()
     save(fig, "v4_switch_risetime")
 
@@ -442,7 +450,7 @@ def fig_v4():
 def fig_v5():
     r_grid = np.logspace(0, 4, 50)
     rhos = [0.0, 0.3, 0.5, 0.7, 0.9, 0.99]
-    rho_colors = plt.cm.plasma(np.linspace(0.15, 0.9, len(rhos)))
+    rho_colors = plt.cm.viridis(np.linspace(0.15, 0.85, len(rhos)))
 
     fig, ax = plt.subplots(figsize=(4.6, 3.1))
     b0 = None
@@ -476,7 +484,7 @@ def fig_v6():
     rhos = [0.0, 0.5, 0.9, 0.99]
     r_mult = 1.0
     ka_grid = np.logspace(np.log10(0.05), np.log10(0.5), 40)
-    rho_colors = plt.cm.plasma(np.linspace(0.15, 0.9, len(rhos)))
+    rho_colors = plt.cm.viridis(np.linspace(0.15, 0.85, len(rhos)))
 
     fig, ax = plt.subplots(figsize=(4.6, 3.1))
     ax.axhspan(1e-3, 1.0, color=COLOR["red"], alpha=0.08, lw=0, zorder=0)
@@ -603,7 +611,7 @@ def fig_v9():
     rho_nominal = 0.9
     r_mults = [1.0, 10.0, 100.0, 1000.0]
     loss_fracs = np.linspace(0.0, 0.25, 30)
-    r_colors = plt.cm.cividis(np.linspace(0.15, 0.85, len(r_mults)))
+    r_colors = plt.cm.viridis(np.linspace(0.15, 0.85, len(r_mults)))
 
     fig, ax = plt.subplots(figsize=(4.6, 3.1))
     for r, c in zip(r_mults, r_colors):
@@ -649,117 +657,151 @@ def arrow(ax, p1, p2, color="#444444", style="-", lw=1.1, connectionstyle="arc3,
 
 
 def fig_flow():
-    fig, ax = plt.subplots(figsize=(7.6, 8.2))
+    fig, ax = plt.subplots(figsize=(7.2, 9.0))
     ax.set_xlim(0, 11)
-    ax.set_ylim(5.6, 34)
     ax.axis("off")
 
-    # Foundations
-    (_, _), top_f1, _, right_f1 = box(ax, (0.3, 31.4), 4.4, 2.0,
-                                       "Chu/McLean static limit\n(chu\\_limit.py)\n$Q_{\\rm chu}(ka)$, FBW$_{\\rm chu}$",
-                                       fc="#EAF1FA")
-    (_, _), top_f2, left_f2, _ = box(ax, (5.3, 31.4), 4.4, 2.0,
-                                      "Gated-resonator model\n(gated\\_resonator.py)\ndecay + gate + $\\eta$(gate)",
-                                      fc="#EAF1FA")
-    bot_f1 = (0.3 + 4.4 / 2, 31.4)
-    bot_f2 = (5.3 + 4.4 / 2, 31.4)
-    _, _, _, _ = box(ax, (1.6, 28.6), 6.8, 1.7,
-                      "Research question: can slow-charge / sudden-release\nsynthesize bandwidth and bits/sec beyond Chu, at what cost?",
-                      fc="#DCE8F7", weight="bold", fontsize=7.6)
-    arrow(ax, bot_f1, (bot_f1[0], 30.3))
-    arrow(ax, bot_f2, (bot_f2[0], 30.3))
+    SPINE_X, SPINE_W = 1.6, 6.8
+    CX = SPINE_X + SPINE_W / 2  # 5.0
 
-    def vbox(y, h, text, fc="#F2F2F2", fontsize=7.3, weight="normal"):
-        return box(ax, (1.6, y), 6.8, h, text, fc=fc, fontsize=fontsize, weight=weight)
+    cursor = 0.0  # y-coordinate of the top of whatever comes next
 
-    # V1
-    _, top_v1, _, _ = vbox(26.1, 1.9, "V1: gating genuinely widens radiated bandwidth\n"
-                            "on a clean efficiency tradeoff (all 5 $ka$)", fc="#E4F3EA")
-    arrow(ax, (5.0, 28.6), (5.0, 28.0))
+    def place(w, h, text, fc="#F2F2F2", ec="#444444", fontsize=7.3, weight="normal",
+              gap=0.55, arrow_color="#444444", draw_arrow=True):
+        """Place a box centered on the spine, directly below the previous
+        element, with a single vertical arrow connecting the two -- never a
+        branch, so nothing can end up hidden behind a box."""
+        nonlocal cursor
+        top_before = cursor
+        y_top = cursor - gap
+        y_bot = y_top - h
+        x = CX - w / 2
+        pts = box(ax, (x, y_bot), w, h, text, fc=fc, ec=ec, fontsize=fontsize, weight=weight)
+        if gap > 0 and draw_arrow:
+            arrow(ax, (CX, top_before), (CX, y_top), color=arrow_color)
+        cursor = y_bot
+        return pts
 
-    # M1 side box (rejected)
-    _, _, left_m1, right_m1 = box(ax, (8.6, 25.4), 2.1, 2.3,
-                                   "M1 \\textsc{rejected}\nconstant $8.9\\times$ vs.\ntextbook formula --\nmetric mismatch,\nnot a real effect.\nFix: same-footing\nbaseline per $ka$.",
-                                   fc="#FBE6E3", ec="#B5453A", fontsize=6.0)
-    arrow(ax, (8.6, 26.55), (4.4 + 1.6, 27.0), color="#B5453A", style=(0, (2, 1.5)))
+    def side_note(anchor_top, anchor_h, w, h, text, fc, ec, fontsize,
+                   top_offset, extra_h, target_dx, target_dy_from_top):
+        """A rejected-approach side box pinned beside the spine box whose
+        (top, height) is given, connected by a short dashed arrow that lands
+        just inside the spine box (so it is deliberately half-swallowed by
+        the box fill, the same convention used for the other side notes)."""
+        m_top = anchor_top - top_offset
+        m_h = anchor_h + extra_h
+        m_bot = m_top - m_h
+        x = SPINE_X + SPINE_W + 0.2
+        pts = box(ax, (x, m_bot), w, h, text, fc=fc, ec=ec, fontsize=fontsize)
+        left_y = m_bot + m_h / 2
+        target = (CX + target_dx, anchor_top - target_dy_from_top)
+        arrow(ax, (x, left_y), target, color=ec, style=(0, (2, 1.5)))
+        return pts
 
-    # V2
-    _, top_v2, _, _ = vbox(23.4, 2.3, "V2: burst-position keying (PPM) beats static CW\n"
-                            "by $3$\u2013$12\\times$ bits/sec, cost-inclusive\n(condition B)", fc="#E4F3EA")
-    arrow(ax, (5.0, 26.1), (5.0, 25.7))
+    def cluster_label(text, gap=0.55, fontsize=7.9):
+        nonlocal cursor
+        n_lines = text.count("\n") + 1
+        y_top = cursor - gap
+        ax.text(CX, y_top, text, ha="center", va="top", fontsize=fontsize,
+                weight="bold", color="#5B5B5B", linespacing=1.3)
+        cursor = y_top - 0.34 * n_lines - 0.12
 
-    # M2 side box (rejected)
-    _, _, left_m2, right_m2 = box(ax, (8.6, 22.8), 2.1, 2.5,
-                                   "M2 \\textsc{rejected}\ncondition A: unbounded\ngain as gate$\\to 0$ --\nmissing $\\eta$(gate) cost.\nFix: condition B\nprices in efficiency\n$\\Rightarrow$ finite optimum.",
-                                   fc="#FBE6E3", ec="#B5453A", fontsize=6.0)
-    arrow(ax, (8.6, 24.05), (4.4 + 1.6, 24.5), color="#B5453A", style=(0, (2, 1.5)))
+    # ---- Foundations ----
+    f_h = 2.0
+    f1 = box(ax, (0.3, cursor - f_h), 4.4, f_h,
+              "Chu/McLean static limit\n(chu\\_limit.py)\n$Q_{\\rm chu}(ka)$, FBW$_{\\rm chu}$", fc="#EAF1FA")
+    f2 = box(ax, (5.3, cursor - f_h), 4.4, f_h,
+              "Gated-resonator model\n(gated\\_resonator.py)\ndecay + gate + $\\eta$(gate)", fc="#EAF1FA")
+    cursor -= f_h
+    f1_bot, f2_bot = (0.3 + 2.2, cursor), (5.3 + 2.2, cursor)
 
-    # Branches from V2: V3, V4, V5 and V7 (identity)
-    arrow(ax, (5.0, 23.4), (5.0, 22.6))
-    _, _, _, _ = box(ax, (1.1, 21.6), 2.5, 1.0, "V3: fairer $M$-ary baseline\n\\textbf{survives} ($2$\u2013$3\\times$ at best)",
-                      fc="#EFF7E9", fontsize=6.3)
-    _, _, _, _ = box(ax, (3.9, 21.6), 2.2, 1.0, "V4: realistic non-ideal switch\n\\textbf{survives} (grows further)",
-                      fc="#EFF7E9", fontsize=6.3)
-    _, _, _, _ = box(ax, (6.4, 21.6), 2.5, 1.0, "V7: identity checked vs.\\ code\n\\textbf{confirmed} (machine epsilon)",
-                      fc="#EAF1FA", fontsize=6.3)
-    arrow(ax, (2.35, 22.6), (2.35, 22.6), lw=0)  # placeholder no-op
-    arrow(ax, (4.0, 22.6), (2.35, 22.6))
-    arrow(ax, (4.8, 22.6), (5.0, 22.6))
-    arrow(ax, (5.9, 22.6), (7.65, 22.6))
+    rq_top = cursor - 0.5
+    place(SPINE_W, 1.7,
+          "Research question: can slow-charge / sudden-release\n"
+          "synthesize bandwidth and bits/sec beyond Chu, at what cost?",
+          fc="#DCE8F7", weight="bold", fontsize=7.6, gap=0.5, draw_arrow=False)
+    # draw the two converging arrows from the foundations explicitly,
+    # since they come from two points, not one
+    arrow(ax, f1_bot, (f1_bot[0], rq_top))
+    arrow(ax, f2_bot, (f2_bot[0], rq_top))
 
-    # V8 branch off V1
-    _, _, _, _ = box(ax, (0.9, 19.9), 3.0, 1.1,
-                      "V8: 90\\% threshold not\nan artifact -- same shape\nat 50\\%/90\\%/99\\% power",
-                      fc="#EFF7E9", fontsize=6.3)
+    # ---- 5.1 The core effect ----
+    cluster_label("5.1  THE CORE EFFECT")
+    v1_top = cursor - 0.55
+    v1 = place(SPINE_W, 1.9,
+               "V1: gating genuinely widens radiated bandwidth\n"
+               "on a clean efficiency tradeoff (all 5 $ka$)", fc="#E4F3EA")
+    side_note(v1_top, 1.9, 2.1, 2.3,
+              "M1 \\textsc{rejected}\nconstant $8.9\\times$ vs.\ntextbook formula --\nmetric mismatch,\nnot a real effect.\nFix: same-footing\nbaseline per $ka$.",
+              fc="#FBE6E3", ec="#B5453A", fontsize=6.0,
+              top_offset=0.3, extra_h=0.4, target_dx=1.0, target_dy_from_top=0.5)
 
-    # V5 feeding down
-    arrow(ax, (5.0, 20.6), (5.0, 19.9))
-    _, top_v5, _, _ = vbox(18.1, 1.8, "V5: recycling undischarged energy helps,\n"
-                            "never hurts (up to $3.7\\times$ more at high $\\rho$)", fc="#E4F3EA")
+    # ---- 5.2 From bandwidth to bits ----
+    cluster_label("5.2  FROM BANDWIDTH TO BITS")
+    v2_top = cursor - 0.55
+    v2 = place(SPINE_W, 2.3,
+               "V2: burst-position keying (PPM) beats static CW\n"
+               "by $3$\u2013$12\\times$ bits/sec, cost-inclusive\n(condition B)", fc="#E4F3EA")
+    side_note(v2_top, 2.3, 2.1, 2.5,
+              "M2 \\textsc{rejected}\ncondition A: unbounded\ngain as gate$\\to 0$ --\nmissing $\\eta$(gate) cost.\nFix: condition B\nprices in efficiency\n$\\Rightarrow$ finite optimum.",
+              fc="#FBE6E3", ec="#B5453A", fontsize=6.0,
+              top_offset=0.4, extra_h=0.2, target_dx=1.0, target_dy_from_top=0.6)
+    place(5.6, 1.0, "V3: fairer $M$-ary baseline\n\\textbf{survives} ($2$\u2013$3\\times$ at best)",
+          fc="#EFF7E9", fontsize=6.6)
 
-    # V6 and V9 branch off V5
-    arrow(ax, (5.0, 18.1), (5.0, 17.3))
-    _, _, _, _ = box(ax, (1.0, 15.9), 3.6, 1.3,
-                      "V6: largest recovery gains need\nsub-cycle switching for $ka\\gtrsim 0.3$ --\n\\textbf{bounds} which structures benefit",
-                      fc="#FDF3DC", ec="#B08900", fontsize=6.3)
-    _, _, _, _ = box(ax, (5.0, 15.9), 4.0, 1.3,
-                      "V9: a realistic lossy recovery circuit\ndegrades gracefully, never below the\nno-recovery (V2) floor -- \\textbf{bounds} the gain",
-                      fc="#FDF3DC", ec="#B08900", fontsize=6.3)
-    arrow(ax, (3.8, 17.3), (2.8, 17.2))
-    arrow(ax, (6.2, 17.3), (7.0, 17.2))
+    # ---- 5.3 From an ideal switch to a real one ----
+    cluster_label("5.3  FROM AN IDEAL SWITCH TO A REAL ONE")
+    place(SPINE_W, 1.5, "V4: the gain survives a realistic, non-instantaneous switch\n"
+          "\\textbf{survives} (grows further, does not collapse back to static)",
+          fc="#E4F3EA")
 
-    # Converge
-    arrow(ax, (2.8, 15.9), (4.7, 14.9))
-    arrow(ax, (7.0, 15.9), (5.3, 14.9))
+    # ---- 5.4 Is the measurement itself trustworthy? ----
+    cluster_label("5.4  IS THE MEASUREMENT ITSELF TRUSTWORTHY?")
+    place(5.6, 1.2, "V7: the $ka$-independent identity, checked\ndirectly against the running code\n\\textbf{confirmed} (machine epsilon)",
+          fc="#EAF1FA")
+    place(5.6, 1.2, "V8: the 90\\%-power threshold is not\nan artifact -- same shape\nat 50\\%/90\\%/99\\% power",
+          fc="#EFF7E9")
 
-    _, _, _, _ = box(ax, (0.9, 13.0), 8.2, 1.9,
-                      "All 9 checks confirm the same mechanism; none reversed an\n"
-                      "earlier finding, several narrowed or bounded one. Real,\n"
-                      "quantified costs throughout (V1 efficiency, V6 feasibility, V9 losses).",
-                      fc="#DCE8F7", weight="bold", fontsize=7.3)
-    arrow(ax, (5.0, 13.0), (5.0, 12.3))
+    # ---- 5.5 Recovering the wasted energy, and where that breaks ----
+    cluster_label("5.5  RECOVERING THE WASTED ENERGY --\nAND WHERE THAT BREAKS")
+    place(SPINE_W, 1.8, "V5: recycling undischarged energy helps,\n"
+          "never hurts (up to $3.7\\times$ more at high $\\rho$)", fc="#E4F3EA")
+    place(5.6, 1.3, "V6: largest recovery gains need sub-cycle\nswitching for $ka\\gtrsim 0.3$ --\n\\textbf{bounds} which structures benefit",
+          fc="#FDF3DC", ec="#B08900")
+    place(5.6, 1.3, "V9: a realistic lossy recovery circuit degrades\ngracefully, never below the no-recovery (V2)\nfloor -- \\textbf{bounds} the gain",
+          fc="#FDF3DC", ec="#B08900")
 
-    _, _, _, _ = box(ax, (1.3, 10.3), 7.4, 2.0,
-                      "Discussion: does NOT break Chu's 1948 theorem.\n"
-                      "Static/CW and gated/pulsed are different operating regimes --\n"
-                      "``parked car'' vs.\\ ``car with the accelerator floored.''",
-                      fc="#F5F5F5", ec="#444444", fontsize=7.3)
-    arrow(ax, (5.0, 10.3), (5.0, 9.6))
+    # ---- Converge ----
+    place(8.2, 1.9,
+          "All 9 checks confirm the same mechanism; none reversed an\n"
+          "earlier finding, several narrowed or bounded one. Real,\n"
+          "quantified costs throughout (V1 efficiency, V6 feasibility, V9 losses).",
+          fc="#DCE8F7", weight="bold", fontsize=7.3, gap=0.65)
 
-    _, _, _, _ = box(ax, (1.0, 7.5), 8.0, 2.1,
-                      "Scope: from-scratch circuit-level (RLC) simulation only --\n"
-                      "no EM field solver, no hardware. 81-test regression suite backs\n"
-                      "every number. Next step: full EM simulation or a physical\n"
-                      "prototype with a real fast switch and recovery circuit.",
-                      fc="#FFF4E8", ec="#B5692A", fontsize=7.1)
+    place(7.4, 2.0,
+          "Discussion: does NOT break Chu's 1948 theorem.\n"
+          "Static/CW and gated/pulsed are different operating regimes --\n"
+          "``parked car'' vs.\\ ``car with the accelerator floored.''",
+          fc="#F5F5F5", ec="#444444", fontsize=7.3)
 
-    ax.text(5.0, 6.9, "Claude (Anthropic) implemented the code and ran every experiment;\n"
-                      "experimental design, the decision to try to overturn each prior\n"
-                      "finding, and all interpretation are the author's.",
+    place(8.0, 2.4,
+          "Scope: from-scratch circuit-level (RLC) simulation only -- no EM\n"
+          "field solver, no hardware. 81-test regression suite backs every\n"
+          "number. Practical fit: duty-cycled, energy-budgeted devices\n"
+          "(implants, harvested sensors, beacons), not continuous links.",
+          fc="#FFF4E8", ec="#B5692A", fontsize=7.1)
+
+    cursor -= 0.45
+    ax.text(CX, cursor, "Claude (Anthropic) implemented the code and ran every experiment;\n"
+                        "experimental design, the decision to try to overturn each prior\n"
+                        "finding, and all interpretation are the author's.",
             ha="center", va="top", fontsize=6.3, color="#555555", style="italic")
+    cursor -= 0.85
 
-    ax.set_title("From the static Chu limit to nine adversarial checks of the gating mechanism",
-                  fontsize=9.5, pad=4)
+    ax.set_ylim(cursor - 0.3, 0.9)
+    ax.set_title("From the static Chu limit to nine adversarial checks of the gating mechanism,\n"
+                 "organized by argument (Sections 5.1--5.5), not by discovery order",
+                 fontsize=9.3, pad=6)
     fig.tight_layout()
     save(fig, "flow_v1_v9")
 
