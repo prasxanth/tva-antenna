@@ -248,6 +248,7 @@ def fig_v1():
     fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.9))
 
     ax = axes[0]
+    all_ratios = []
     for ka in KA_VALUES:
         rows = sweep_ka_dense(ka, gate_mults)
         x = [r["mult"] for r in rows]
@@ -255,6 +256,7 @@ def fig_v1():
         cyc = np.array([r["cycles"] for r in rows])
         y = np.array(y)
         x = np.array(x)
+        all_ratios.append(y)
         solid = cyc >= 1.0
         ax.loglog(x[solid], y[solid], color=KA_COLORS[ka], lw=1.6, label=f"$ka={ka}$")
         ax.loglog(x[~solid], y[~solid], color=KA_COLORS[ka], lw=1.6, ls=(0, (2, 1.5)))
@@ -266,13 +268,30 @@ def fig_v1():
     ax.legend(frameon=False, loc="upper left", fontsize=7, ncol=1)
     style_axes(ax)
 
+    # Inset: spread across ka at each gate duration, to make the "nearly
+    # ka-independent" claim legible without having to eyeball five
+    # overlapping log-log curves.
+    all_ratios = np.array(all_ratios)
+    spread = all_ratios.max(axis=0) / all_ratios.min(axis=0)
+    axins = ax.inset_axes([0.60, 0.08, 0.37, 0.32])
+    axins.semilogx(gate_mults, spread, color=COLOR["black"], lw=1.1)
+    axins.axhline(1.0, color="#BBBBBB", lw=0.6, zorder=0)
+    axins.invert_xaxis()
+    axins.set_ylim(0.9, max(1.6, spread.max() * 1.05))
+    axins.set_title("spread across $ka$", fontsize=6.0, pad=2)
+    axins.tick_params(labelsize=5.3, length=2)
+    axins.set_ylabel(r"max/min", fontsize=5.5, labelpad=1.5)
+    for spine in ("top", "right"):
+        axins.spines[spine].set_visible(False)
+
     ax = axes[1]
     g_over_tau = np.logspace(-3.3, 1.3, 300)
     eff = (1.0 - np.exp(-2.0 * g_over_tau)) * 100
     ax.semilogx(g_over_tau, eff, color=COLOR["black"], lw=1.8)
     ax.invert_xaxis()
     ax.axhspan(86, 98, color=COLOR["green"], alpha=0.12, lw=0)
-    ax.text(1.3, 92, "near-free\nregion", color=COLOR["green"], fontsize=7, ha="center")
+    ax.text(0.95, 0.90, "near-free\nregion", color=COLOR["green"], fontsize=7, ha="right",
+            va="center", transform=ax.transAxes)
     ax.set_xlabel(r"gate duration / $\tau_{\mathrm{amp}}$")
     ax.set_ylabel(r"energy radiated, $\eta(\mathtt{gate})$ (\%)")
     ax.set_title("(b) the shared efficiency cost")
@@ -630,8 +649,8 @@ def arrow(ax, p1, p2, color="#444444", style="-", lw=1.1, connectionstyle="arc3,
 
 
 def fig_flow():
-    fig, ax = plt.subplots(figsize=(6.8, 8.2))
-    ax.set_xlim(0, 10)
+    fig, ax = plt.subplots(figsize=(7.6, 8.2))
+    ax.set_xlim(0, 11)
     ax.set_ylim(5.6, 34)
     ax.axis("off")
 
@@ -659,10 +678,10 @@ def fig_flow():
     arrow(ax, (5.0, 28.6), (5.0, 28.0))
 
     # M1 side box (rejected)
-    _, _, left_m1, right_m1 = box(ax, (7.7, 25.4), 2.1, 2.3,
+    _, _, left_m1, right_m1 = box(ax, (8.6, 25.4), 2.1, 2.3,
                                    "M1 \\textsc{rejected}\nconstant $8.9\\times$ vs.\ntextbook formula --\nmetric mismatch,\nnot a real effect.\nFix: same-footing\nbaseline per $ka$.",
                                    fc="#FBE6E3", ec="#B5453A", fontsize=6.0)
-    arrow(ax, (7.7, 26.55), (4.4 + 1.6, 27.0), color="#B5453A", style=(0, (2, 1.5)))
+    arrow(ax, (8.6, 26.55), (4.4 + 1.6, 27.0), color="#B5453A", style=(0, (2, 1.5)))
 
     # V2
     _, top_v2, _, _ = vbox(23.4, 2.3, "V2: burst-position keying (PPM) beats static CW\n"
@@ -670,18 +689,18 @@ def fig_flow():
     arrow(ax, (5.0, 26.1), (5.0, 25.7))
 
     # M2 side box (rejected)
-    _, _, left_m2, right_m2 = box(ax, (7.7, 22.8), 2.1, 2.5,
+    _, _, left_m2, right_m2 = box(ax, (8.6, 22.8), 2.1, 2.5,
                                    "M2 \\textsc{rejected}\ncondition A: unbounded\ngain as gate$\\to 0$ --\nmissing $\\eta$(gate) cost.\nFix: condition B\nprices in efficiency\n$\\Rightarrow$ finite optimum.",
                                    fc="#FBE6E3", ec="#B5453A", fontsize=6.0)
-    arrow(ax, (7.7, 24.05), (4.4 + 1.6, 24.5), color="#B5453A", style=(0, (2, 1.5)))
+    arrow(ax, (8.6, 24.05), (4.4 + 1.6, 24.5), color="#B5453A", style=(0, (2, 1.5)))
 
     # Branches from V2: V3, V4, V5 and V7 (identity)
     arrow(ax, (5.0, 23.4), (5.0, 22.6))
-    _, _, _, _ = box(ax, (1.1, 21.6), 2.5, 1.0, "V3: fairer\n$M$-ary baseline\n\\textbf{survives}\n($2$\u2013$3\\times$ at best)",
+    _, _, _, _ = box(ax, (1.1, 21.6), 2.5, 1.0, "V3: fairer $M$-ary baseline\n\\textbf{survives} ($2$\u2013$3\\times$ at best)",
                       fc="#EFF7E9", fontsize=6.3)
-    _, _, _, _ = box(ax, (3.9, 21.6), 2.2, 1.0, "V4: realistic\nnon-ideal switch\n\\textbf{survives}\n(grows further)",
+    _, _, _, _ = box(ax, (3.9, 21.6), 2.2, 1.0, "V4: realistic non-ideal switch\n\\textbf{survives} (grows further)",
                       fc="#EFF7E9", fontsize=6.3)
-    _, _, _, _ = box(ax, (6.4, 21.6), 2.5, 1.0, "V7: identity checked\nagainst running code\n\\textbf{confirmed}\n(machine epsilon)",
+    _, _, _, _ = box(ax, (6.4, 21.6), 2.5, 1.0, "V7: identity checked vs.\\ code\n\\textbf{confirmed} (machine epsilon)",
                       fc="#EAF1FA", fontsize=6.3)
     arrow(ax, (2.35, 22.6), (2.35, 22.6), lw=0)  # placeholder no-op
     arrow(ax, (4.0, 22.6), (2.35, 22.6))
